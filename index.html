@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SIMODI MBG Ver 1.0</title>
+<meta name="theme-color" content="#12395f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SIMODI MBG">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+ --navy:#1b365d;
+ --navy-light:#2b4c7e;
+ --blue:#1769aa;
+ --pale:#eaf3fb;
+ --line:#cbd5e1;
+ --text:#1e293b;
+ --muted:#64748b;
+ --bg:#f1f5f9;
+ --green:#16a34a;
+ --red:#dc2626;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+
+/* NAVBAR */
+.topbar{
+ background:linear-gradient(120deg,#12395f,#2b4c7e);
+ color:#fff;
+ padding:12px 20px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:12px;
+ position:sticky;
+ top:0;
+ z-index:50;
+ box-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-title{font-size:19px;font-weight:800;letter-spacing:.5px;margin:0}
+.brand-sub{font-size:11px;color:#cbd5e1;margin:0}
+.nav-btns{display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{
+ border:0;
+ border-radius:8px;
+ padding:8px 16px;
+ font-weight:700;
+ font-size:13px;
+ cursor:pointer;
+ background:rgba(255,255,255,.15);
+ color:#fff;
+ transition:.15s;
+}
+.nav-btn:hover{background:rgba(255,255,255,.28)}
+.nav-btn.active{background:#fff;color:#12395f}
+
+/* LAYOUT */
+main{max-width:1200px;margin:20px auto;padding:0 16px 40px}
+.panel{
+ background:#fff;
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:18px;
+ margin-bottom:16px;
+ box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+.section-head{
+ background:var(--navy);
+ color:#fff;
+ padding:8px 14px;
+ border-radius:8px;
+ font-weight:800;
+ font-size:14px;
+ letter-spacing:.4px;
+ margin:-18px -18px 14px -18px;
+ text-align:center;
+}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:14px;align-items:end}
+.menu-box{margin-top:14px;padding:13px;border:1px solid var(--line);border-radius:9px;background:#f8fbfe}
+.menu-grid{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px;margin-top:10px}
+label{display:block;font-weight:700;margin-bottom:5px;color:#334155;font-size:13px}
+input,select,textarea{
+ width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:7px;
+ font:inherit;background:#fff;color:var(--text)
+}
+textarea{min-height:70px;resize:vertical}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+button{
+ border:0;border-radius:7px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px
+}
+.primary{background:var(--blue);color:#fff}
+.secondary{background:#e2e8f0;color:#1e293b}
+.danger{background:#fee2e2;color:#b91c1c}
+.success{background:#dcfce7;color:#166534}
+
+/* DASHBOARD CALENDAR */
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{text-align:center;font-weight:800;font-size:12px;color:#475569;padding:6px 0}
+.cal-cell{
+ min-height:68px;border:1px solid #e2e8f0;border-radius:8px;padding:6px;
+ background:#fff;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;
+ transition:.15s;
+}
+.cal-cell:hover{border-color:var(--blue);background:#f0f7ff}
+.cal-cell.other-month{background:#f8fafc;color:#cbd5e1;cursor:default}
+.cal-cell.weekend{background:#fff7ed}
+.cal-cell.has-data{background:#ecfdf5;border-color:#bbf7d0}
+.cal-cell.selected{border:2px solid #0f172a;box-shadow:0 0 0 2px #93c5fd}
+.cal-day-num{font-weight:800;font-size:13px}
+.cal-pm-val{font-size:12px;font-weight:700;color:#166534;text-align:center;margin-top:4px}
+
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat-card{
+ background:#fff;border:2px solid var(--navy);border-radius:12px;overflow:hidden;text-align:center;
+}
+.stat-card .sc-head{background:var(--navy);color:#fff;font-weight:800;padding:8px;font-size:14px}
+.stat-card .sc-val{font-size:26px;font-weight:800;color:#0f172a;padding:18px 10px}
+.stat-card .sc-sub{font-size:11px;color:var(--muted);padding-bottom:10px}
+
+.dash-bottom{display:grid;grid-template-columns:1fr 1.2fr 1.8fr;gap:14px}
+.menu-display{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;text-align:center}
+.menu-item-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px}
+.menu-item-box strong{display:block;font-size:12px;color:var(--navy);margin-bottom:4px}
+.menu-item-box span{font-size:13px;color:#334155}
+
+.mini-table{width:100%;border-collapse:collapse;font-size:12px}
+.mini-table th,.mini-table td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left}
+.mini-table td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.budget-row{display:flex;justify-content:space-between;padding:7px 10px;border-bottom:1px solid #e2e8f0;font-size:13px}
+.budget-row.total{background:#e0e7ff;font-weight:800;border-radius:0 0 8px 8px}
+
+/* MANAGEMENT TABLE */
+.summary{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:10px}
+.stat{padding:12px;border-radius:9px;background:var(--pale);border:1px solid #d8e9f7}
+.stat small{display:block;color:#526a80}
+.stat strong{font-size:21px;color:#174e7b}
+.table-wrap{overflow:auto}
+table.data-tbl{width:100%;border-collapse:collapse;min-width:820px}
+table.data-tbl th,table.data-tbl td{border:1px solid var(--line);padding:7px 8px;text-align:center;font-size:13px}
+table.data-tbl th{background:#dcebf8;color:#193f60;position:sticky;top:0}
+table.data-tbl td.name{text-align:left;font-weight:600}
+table.data-tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.data-tbl tr.is-holiday td{background:#fff0ee;color:#9a3b30;text-decoration:line-through}
+table.data-tbl tr.is-holiday td.status{text-decoration:none;font-weight:700}
+.special-input{width:70px;padding:5px;text-align:right}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.save-ok{color:#15803d;font-weight:700}
+.save-error{color:#b91c1c;font-weight:700}
+
+/* SETTING */
+.setting-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.img-preview{
+ margin-top:8px;max-height:90px;max-width:180px;border:1px dashed #94a3b8;
+ border-radius:6px;padding:4px;background:#f8fafc;display:block;
+}
+.driver-card{
+ border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin-top:12px;background:#f8fafc;
+}
+.school-check-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:6px;
+ max-height:220px;overflow:auto;background:#fff;border:1px solid #cbd5e1;
+ border-radius:8px;padding:10px;margin-top:6px;
+}
+.check-item{display:flex;align-items:center;gap:6px;font-weight:400;font-size:12px;margin:0;cursor:pointer}
+.check-item input{width:16px;height:16px;margin:0}
+
+/* PRINT DOCUMENT TEMPLATES */
+.print-preview-wrap{background:#e2e8f0;padding:18px;border-radius:10px;overflow:auto}
+.doc-page{
+ background:#fff;color:#000;width:210mm;min-height:297mm;margin:0 auto 20px;
+ padding:12mm 14mm;box-shadow:0 4px 16px rgba(0,0,0,.15);
+ font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.35;
+}
+.doc-page.fpdm-page{width:210mm}
+
+/* FPDM HEADER */
+.fpdm-head-tbl{width:100%;border-collapse:collapse;margin-bottom:0}
+.fpdm-head-tbl td{border:1px solid #000;padding:5px 7px;vertical-align:middle}
+.fpdm-logo-cell{width:16%;text-align:center}
+.fpdm-logo-cell img{max-height:54px;max-width:54px;display:block;margin:0 auto 2px}
+.fpdm-title-cell{width:46%;text-align:center}
+.fpdm-sppg-name{font-size:14px;font-weight:800;text-transform:uppercase;background:#dce6f1;padding:4px;margin:-5px -7px 4px;border-bottom:1px solid #000}
+.fpdm-sub-title{font-size:10.5px;font-weight:700}
+.fpdm-meta-cell{width:38%;font-size:10px}
+.fpdm-meta-tbl{width:100%;border-collapse:collapse}
+.fpdm-meta-tbl td{border:0;padding:2px 3px}
+.fpdm-banner{
+ background:#dce6f1;border:1px solid #000;border-top:0;text-align:center;
+ font-weight:700;font-size:10.5px;padding:4px;text-transform:uppercase;
+}
+.fpdm-tbl{width:100%;border-collapse:collapse;font-size:10px}
+.fpdm-tbl th,.fpdm-tbl td{border:1px solid #000;padding:4px 5px}
+.fpdm-tbl th{background:#dce6f1;text-align:center;font-weight:700}
+.fpdm-tbl td.num{text-align:right}
+.fpdm-tbl td.ctr{text-align:center}
+.fpdm-tbl tr.total-row td{background:#d9d9d9;font-weight:800}
+
+/* BAST HEADER */
+.bast-kop{display:flex;align-items:center;justify-content:space-between;padding-bottom:6px;border-bottom:3px double #000;margin-bottom:8px}
+.bast-kop-logo{width:70px;height:70px;display:flex;align-items:center;justify-content:center}
+.bast-kop-logo img{max-width:66px;max-height:66px}
+.bast-kop-center{flex:1;text-align:center;padding:0 10px}
+.bast-kop-center h2{margin:0;font-size:16px;font-weight:800;text-transform:uppercase}
+.bast-kop-center p{margin:2px 0 0;font-size:10.5px;font-style:italic;font-weight:600}
+.bast-doc-title{text-align:center;margin:6px 0 10px}
+.bast-doc-title h3{margin:0;font-size:12.5px;font-weight:800;text-transform:uppercase}
+.bast-doc-title .bast-no{display:inline-block;background:#fef08a;padding:1px 8px;font-weight:700;font-size:11px;margin-top:2px}
+.bast-tbl{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:11px}
+.bast-tbl th,.bast-tbl td{border:1px solid #000;padding:5px 7px}
+.bast-tbl th{background:#dce6f1;text-align:center;font-weight:700}
+.bast-tbl td.ctr{text-align:center}
+.bast-divider{border-top:2px solid #000;margin:18px 0 12px}
+
+.sig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-top:22px;font-size:10.5px}
+.sig-space{height:58px;display:flex;align-items:center;justify-content:center}
+.sig-space img{max-height:54px;max-width:120px}
+.sig-name{font-weight:800;text-decoration:underline}
+
+@media(max-width:900px){
+  body{
+    padding-bottom: 72px; /* ruang untuk menu bawah */
+    font-size: 13px;
+  }
+  .topbar{
+    padding: 10px 14px;
+    justify-content: center;
+    text-align: center;
+  }
+  .brand-title{ font-size: 16px; }
+  .brand-sub{ font-size: 10px; }
+
+  /* Ubah menu navigasi menjadi Bottom Bar seperti aplikasi HP */
+  .nav-btns{
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1px solid var(--line);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    z-index: 100;
+    box-shadow: 0 -2px 10px rgba(0,0,0,.08);
+  }
+  .nav-btn{
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 4px;
+    font-size: 11px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .nav-btn:hover{ background: var(--pale); }
+  .nav-btn.active{
+    background: var(--navy);
+    color: #fff;
+  }
+
+  /* Layout 1-2 kolom responsif */
+  main{ margin: 10px auto; padding: 0 10px 24px; }
+  .panel{ padding: 14px 12px; border-radius: 10px; }
+  .section-head{ margin: -14px -12px 12px -12px; font-size: 13px; }
+  .controls, .menu-grid, .dash-bottom, .setting-grid, .school-check-grid{
+    grid-template-columns: 1fr;
+  }
+  .dash-stats{ grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat-card .sc-val{ font-size: 20px; padding: 12px 6px; }
+  .menu-display{ grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .summary{ grid-template-columns: repeat(2, 1fr); }
+
+  /* Kalender lebih kompak untuk layar HP */
+  .cal-cell{ min-height: 48px; padding: 4px; }
+  .cal-day-num{ font-size: 11px; }
+  .cal-pm-val{ font-size: 10px; }
+  .cal-header{ flex-direction: column; align-items: stretch; text-align: center; }
+  .cal-header .actions{ justify-content: center; }
+
+  /* Tombol & Input ramah sentuhan */
+  input, select, textarea, button{ font-size: 14px; }
+  .toolbar{ display: grid; grid-template-columns: 1fr; }
+  .toolbar button{ width: 100%; }
+  .doc-page{ width: 100%; min-height: auto; padding: 10px; font-size: 10px; }
+}
+
+@media print{
+ body{background:#fff}
+ .topbar,.no-print{display:none!important}
+ main{margin:0;max-width:none;padding:0}
+ .panel{border:0;box-shadow:none;padding:0;margin:0}
+ .print-preview-wrap{background:#fff;padding:0}
+ .doc-page{width:100%;min-height:auto;margin:0;padding:0;box-shadow:none;page-break-after:always}\n .doc-page table{width:100%!important;table-layout:fixed}\n .doc-page th,.doc-page td{overflow-wrap:anywhere;word-break:normal}\n .doc-page .fpdm-tbl{font-size:9px}\n .doc-page .fpdm-tbl tbody tr{height:auto}
+ .doc-page:last-child{page-break-after:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar no-print">
+ <div class="brand">
+ <div>
+ <h1 class="brand-title" id="brandTitle">PORTAL</h1>
+ <p class="brand-sub">VER 1.0 • Sistem Manajemen Porsi & Distribusi MBG</p>
+ </div>
+ </div>
+ <nav class="nav-btns">
+ <button class="nav-btn active" data-page="home" onclick="showPage('home')">DASHBOARD</button>
+ <button class="nav-btn" data-page="kpm" onclick="showPage('kpm')">KPM</button>
+ <button class="nav-btn" data-page="driver" onclick="showPage('driver')">DRIVER</button>
+ <button class="nav-btn" data-page="distribusi" onclick="showPage('distribusi')">DISTRIBUSI</button>
+ <button class="nav-btn" data-page="print" onclick="showPage('print')">PRINT</button>
+ <button class="nav-btn" data-page="setting" onclick="showPage('setting')">SETING</button>
+ </nav>
+</header>
+
+<main>
+ <!-- ==================== PAGE 1: HOME / DASHBOARD ==================== -->
+ <section id="page-home" class="page-view">
+ <div class="panel">
+ <div class="cal-header">
+ <strong id="calTitle" style="font-size:16px;color:var(--navy)">Kalender 1 Bulan</strong>
+ <div class="actions">
+ <button class="secondary" onclick="changeMonth(-1)">◀ Bulan Sebelumnya</button>
+ <button class="secondary" onclick="goToday()">Hari Ini</button>
+ <button class="secondary" onclick="changeMonth(1)">Bulan Berikutnya ▶</button>
+ </div>
+ </div>
+ <div class="hint" style="margin-bottom:8px">
+ Tanggal terpilih: <strong id="dashSelectedDateLabel">-</strong>. Nilai PM hanya tampil pada tanggal pengerjaan/hari ini atau tanggal yang sudah pernah disimpan.
+ </div>
+ <div class="cal-grid" id="calDow"></div>
+ <div class="cal-grid" id="calGrid"></div>
+ </div>
+
+ <div class="panel">
+ <div class="section-head">MENU HARIAN</div>
+ <div class="menu-display" id="dashMenu"></div>
+ </div>
+
+ <div class="dash-stats">
+ <div class="stat-card"><div class="sc-head">PK</div><div class="sc-val" id="dashPK">0</div><div class="sc-sub">Porsi Kecil (incl. Balita/Baduta)</div></div>
+ <div class="stat-card"><div class="sc-head">PB</div><div class="sc-val" id="dashPB">0</div><div class="sc-sub">Porsi Besar (incl. Bumil/Busui)</div></div>
+ <div class="stat-card"><div class="sc-head">TOTAL PM</div><div class="sc-val" id="dashTotalPM">0</div><div class="sc-sub">Total Penerima Manfaat</div></div>
+ <div class="stat-card"><div class="sc-head">KPM</div><div class="sc-val" id="dashKPM">0</div><div class="sc-sub">Jumlah Sekolah / Posyandu Dikirim</div></div>
+ </div>
+
+ <div class="dash-bottom">
+ <div class="panel" style="margin:0;text-align:center">
+ <div class="section-head">RELAWAN</div>
+ <div style="font-size:42px;font-weight:800;color:var(--navy);margin:14px 0 4px" id="dashRelawanMasuk">0</div>
+ <div style="font-weight:700;color:var(--muted);font-size:13px">JUMLAH RELAWAN MASUK</div>
+ <div class="hint" style="margin-top:8px" id="dashRelawanRule">-</div>
+ </div>
+
+ <div class="panel" style="margin:0">
+ <div class="section-head">DATA RELAWAN (ACUAN)</div>
+ <table class="mini-table" id="dashRelawanTable"></table>
+ </div>
+
+ <div class="panel" style="margin:0;padding-bottom:0">
+ <div class="section-head">PAGU ANGGARAN</div>
+ <div style="padding:0 4px 12px" id="dashBudget"></div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ==================== PAGE 2: PRINT ==================== -->
+ <section id="page-print" class="page-view" hidden>
+ <div class="panel no-print">
+ <div class="section-head">PUSAT CETAK DOKUMEN (FPDM & BAST)</div>
+ <div class="controls" style="grid-template-columns:repeat(3,1fr)">
+ <div>
+ <label for="printDriverSelect">Pilih Driver (untuk FPDM)</label>
+ <select id="printDriverSelect"></select>
+ </div>
+ <div>
+ <label for="printSchoolSelect">Pilih Sekolah / Posyandu (untuk BAST)</label>
+ <select id="printSchoolSelect"></select>
+ </div>
+ <div>
+ <label for="printNoUrut">Nomor Urut Dokumen</label>
+ <div style="display:flex;gap:6px"><input id="printNoUrut" type="text" placeholder="Contoh: 246"><button class="secondary" type="button" onclick="resetPrintNumber()">Reset</button></div>
+ </div>
+ </div>
+ <div class="toolbar">
+ <button class="primary" onclick="renderFPDM()">Pratinjau FPDM</button>
+ <button class="primary" onclick="renderBAST(false)">Pratinjau BAST (1 Sekolah/Pos)</button>
+ <button class="success" onclick="renderBAST(true)">Pratinjau Semua BAST Driver</button>
+ <button class="secondary" onclick="window.print()">Cetak / Simpan PDF</button>
+ </div>
+ <div class="hint">Tanggal dokumen mengikuti tanggal pilihan di Dashboard/Manajemen PM: <strong id="printDateInfo">-</strong></div>
+ </div>
+ <div class="print-preview-wrap" id="printPreviewArea">
+ <div style="text-align:center;color:#475569;padding:40px">Pilih tombol <strong>Pratinjau FPDM</strong> atau <strong>Pratinjau BAST</strong> di atas untuk melihat dokumen siap cetak.</div>
+ </div>
+ </section>
+
+ <!-- HALAMAN KPM: MASTER SEKOLAH & POSYANDU -->
+ <section id="page-kpm" class="page-view" hidden>
+  <div class="panel">
+   <div class="section-head">KPM — DAFTAR NAMA SEKOLAH & POSYANDU (DATA ACUAN)</div>
+   <div class="hint">Kelola data induk jumlah PM dan tujuan distribusi. Perubahan menjadi acuan setelah tombol Simpan ditekan.</div>
+   <div class="toolbar">
+    <button class="primary" onclick="openSchoolForm()">＋ Tambah PM</button>
+    <button class="success" onclick="saveKPM()">Simpan</button>
+    <span id="kpmSaveMsg" class="hint"></span>
+   </div>
+   <div class="table-wrap"><table class="data-tbl">
+    <thead><tr><th>No</th><th>Nama Sekolah / Posyandu</th><th>Tipe</th><th>Kolom 1 / Balita</th><th>Kolom 2 / Bumil</th><th>PJ / Busui</th><th>Baduta</th><th>TOTAL PM</th><th>PK</th><th>PB</th><th>AKSI</th></tr></thead>
+    <tbody id="kpmRows"></tbody>
+   </table></div>
+  </div>
+ <div class="panel" id="schoolForm" hidden>
+ <div class="actions" style="justify-content:space-between">
+ <strong id="formTitle">Tambah PM / Sekolah</strong>
+ <button class="secondary" type="button" onclick="closeSchoolForm()">Tutup</button>
+ </div>
+ <div class="controls" style="margin-top:12px">
+ <div style="grid-column:span 2"><label for="schoolName">Nama Sekolah / Posyandu</label><input id="schoolName" maxlength="120" placeholder="Masukkan nama"></div>
+ <div>
+ <label for="schoolType">Jenis Lembaga</label>
+ <select id="schoolType" onchange="togglePosyanduFields()">
+ <option value="PAUD_TK">PAUD/PG/TK/RA/KB</option>
+ <option value="SD_MI">SD/MI</option>
+ <option value="SMP_SMA">SMP/MTS/SMA/MA</option>
+ <option value="POSYANDU">POSYANDU</option>
+ </select>
+ </div>
+ <div><label id="lblC" for="schoolC">PAUD/TK/MI/SD Kelas 1–3/Balita</label><input id="schoolC" type="number" min="0" step="1" value="0"></div>
+ <div><label id="lblD" for="schoolD">SD Kelas 4–6/SMP/MTS/SMA/MA/Bumil</label><input id="schoolD" type="number" min="0" step="1" value="0"></div>
+ <div><label id="lblP" for="schoolP">PJ / Busui</label><input id="schoolP" type="number" min="0" step="1" value="0"></div>
+ <div id="badutaWrap" hidden><label for="schoolBaduta">Baduta (Khusus Posyandu)</label><input id="schoolBaduta" type="number" min="0" step="1" value="0"></div>
+ </div>
+ <div class="toolbar">
+ <button class="primary" onclick="saveSchool()">Simpan</button>
+ <button class="secondary" onclick="closeSchoolForm()">Batal</button>
+ <button class="danger" id="btnDeleteSchool" onclick="deleteSchool()" hidden>Hapus Data</button>
+ </div>
+ </div>
+ </section>
+
+ <!-- ==================== PAGE 3: MANAJEMEN PM ==================== -->
+ <section id="page-distribusi" class="page-view" hidden>
+ <div class="panel">
+ <div class="section-head">DISTRIBUSI (REKAP ACUAN HARI, TANGGAL, DAN PORSI)</div>
+ <div class="controls">
+ <div>
+ <label for="tanggal">Tanggal pelaksanaan</label>
+ <input id="tanggal" type="date">
+ <div class="hint">Pilih tanggal rekap.</div>
+ </div>
+ <div>
+ <label for="docSeqInput">Nomor Urut Berkas (Opsional)</label>
+ <input id="docSeqInput" type="text" placeholder="Otomatis jika dikosongkan">
+ <div class="hint">Digunakan pada No. Dokumen FPDM & BAST.</div>
+ </div>
+ </div>
+ <div class="menu-box">
+ <strong>Tabel Menu</strong>
+ <div class="menu-grid">
+ <div><label for="menuKarbo">Karbohidrat</label><input id="menuKarbo" type="text" placeholder="Isi menu karbohidrat"></div>
+ <div><label for="menuHewani">Protein Hewani</label><input id="menuHewani" type="text" placeholder="Isi menu protein hewani"></div>
+ <div><label for="menuNabati">Protein Nabati</label><input id="menuNabati" type="text" placeholder="Isi menu protein nabati"></div>
+ <div><label for="menuSayur">Sayur</label><input id="menuSayur" type="text" placeholder="Isi menu sayur"></div>
+ <div><label for="menuBuah">Buah</label><input id="menuBuah" type="text" placeholder="Isi menu buah"></div>
+ </div>
+ </div>
+ <div class="toolbar">
+ <button class="primary" onclick="markDayCompleted();saveToGoogleSheets()">Simpan ke Google Spreadsheet</button>
+ <button class="success" onclick="markDayCompleted()">Simpan Progres Hari Ini</button>
+ <button class="secondary" onclick="downloadCSV()">Unduh Excel (CSV)</button>
+ <button class="secondary" onclick="setAll(false)">Batalkan semua libur</button>
+ <button class="danger" onclick="setAll(true)">Tandai semua libur</button>
+ </div>
+ <div id="saveStatus" class="hint" role="status" aria-live="polite" style="margin-top:8px"></div>
+ </div>
+
+ <div class="panel">
+ <div class="summary" id="summary"></div>
+ </div>
+
+ <div class="panel">
+ <div class="actions" style="justify-content:space-between;margin-bottom:12px">
+ <div>
+ <strong>Daftar Nama Sekolah & Posyandu</strong>
+ <div class="hint">Centang kolom LIBUR jika tidak menerima porsi pada tanggal tersebut.</div>
+ </div>
+ <div class="actions">
+ <input id="filter" placeholder="Cari nama sekolah..." style="width:220px" oninput="renderRows()">
+ 
+ </div>
+ </div>
+ <div class="table-wrap">
+ <table class="data-tbl">
+ <thead>
+ <tr>
+ <th>No</th>
+ <th>Nama Sekolah / Posyandu</th>
+ <th>Tipe</th>
+ <th>PAUD/TK/MI/SD 1–3 / Balita</th>
+ <th>SD 4–6/SMP/SMA / Bumil</th>
+ <th>PJ / Busui</th>
+ <th>TOTAL</th>
+ <th>PK</th>
+ <th>PB</th>
+ <th colspan="2">LIBUR KHUSUS (PK/PB)</th>
+ <th>LIBUR</th>
+ </tr>
+ </thead>
+ <tbody id="rows"></tbody>
+ <tfoot id="totals"></tfoot>
+ </table>
+ </div>
+ <div class="hint" style="margin-top:8px">
+ Catatan Posyandu: Kolom 1 = Balita, Kolom 2 = Bumil, Kolom 3 = Busui, dan Anda dapat mengisi jumlah <strong>Baduta</strong> pada form Edit.
+ </div>
+ </div>
+
+
+ </section>
+
+ <!-- HALAMAN DRIVER -->
+ <section id="page-driver" class="page-view" hidden>
+
+ <div class="panel">
+ <div class="section-head">MANAJEMEN DRIVER & RUTE SEKOLAH</div>
+ <div class="actions" style="justify-content:space-between;margin-bottom:8px">
+ <span class="hint">Sekolah yang sudah dicentang di Driver sebelumnya otomatis <strong>tidak muncul lagi</strong> pada pilihan Driver setelahnya.</span>
+ <button class="primary" onclick="addDriver()">＋ Tambah Driver</button>
+ </div>
+ <div id="driverList"></div>
+ </div>
+  <div class="toolbar"><button class="success" onclick="saveDrivers()">Simpan</button><span id="driverSaveMsg" class="hint"></span></div>
+ </section>
+
+ <!-- ==================== PAGE 4: SETTING ==================== -->
+ <section id="page-setting" class="page-view" hidden>
+ <div class="panel">
+ <div class="section-head">IDENTITAS & DOKUMEN SPPG</div>
+ <div class="setting-grid">
+ <div><label for="setNamaSppg">1. Nama SPPG</label><input id="setNamaSppg" placeholder="Contoh: SPPG LABANG LABANG"></div>
+ <div><label for="setNamaKa">2. Nama KA SPPG</label><input id="setNamaKa" placeholder="Contoh: RETNO DWI LESTARI, S.Kep. Ns"></div>
+ <div><label for="setNamaAslap">3. Nama ASLAP</label><input id="setNamaAslap" placeholder="Contoh: DEDIK JUNAEDY"></div>
+ <div><label for="setAlamat">4. Alamat lengkap SPPG</label><textarea id="setAlamat" placeholder="Masukkan alamat lengkap SPPG"></textarea></div>
+ <div style="grid-column:span 2">
+ <label for="sheetsUrl">URL Web App Google Apps Script</label>
+ <input id="sheetsUrl" type="url" placeholder="Tempel URL Web App yang berakhiran /exec">
+ <div class="hint">Dipindahkan dari halaman Manajemen PM. URL otomatis tersimpan di browser ini.</div>
+ </div>
+ <div>
+ <label for="setLogoBgn">5. LOGO BGN (Upload Image)</label>
+ <input id="setLogoBgn" type="file" accept="image/*" onchange="handleImageUpload(event,'logoBgn')">
+ <img id="prevLogoBgn" class="img-preview" alt="Preview Logo BGN" hidden>
+ </div>
+ <div>
+ <label for="setLogoYayasan">6. Logo Yayasan/SPPG (Upload Image)</label>
+ <input id="setLogoYayasan" type="file" accept="image/*" onchange="handleImageUpload(event,'logoYayasan')">
+ <img id="prevLogoYayasan" class="img-preview" alt="Preview Logo Yayasan" hidden>
+ </div>
+ <div>
+ <label for="setTtdKa">7. Ttd KA SPPG (Upload Image)</label>
+ <input id="setTtdKa" type="file" accept="image/*" onchange="handleImageUpload(event,'ttdKa')">
+ <img id="prevTtdKa" class="img-preview" alt="Preview Ttd KA SPPG" hidden>
+ </div>
+ <div>
+ <label for="setTtdAslap">8. Ttd ASLAP (Upload Image)</label>
+ <input id="setTtdAslap" type="file" accept="image/*" onchange="handleImageUpload(event,'ttdAslap')">
+ <img id="prevTtdAslap" class="img-preview" alt="Preview Ttd ASLAP" hidden>
+ </div>
+ </div>
+ <div class="toolbar">
+ <button class="primary" onclick="saveSettings()">Simpan</button>
+ <span id="settingSaveMsg" class="hint"></span>
+ </div>
+ </div>
+
+ </section>
+</main>
+
+<script>
+// ========== DEFAULT DATA ==========
+const defaultSchools = [
+ ["TK PPK",40,0,2,"PAUD_TK",0],["SDN JUKONG 2",90,77,9,"SD_MI",0],["SDN JUKONG 1",48,52,8,"SD_MI",0],
+ ["MI FATHUL ULUM",57,38,8,"SD_MI",0],["TK AL-ISLAH",37,0,2,"PAUD_TK",0],["RA ZAINUL ATHFAL",26,0,2,"PAUD_TK",0],
+ ["SD NURUL MASAIL",16,17,8,"SD_MI",0],["TK AL-KURDI",12,0,0,"PAUD_TK",0],["SMA YASI",0,54,14,"SMP_SMA",0],
+ ["KB TUNAS MUTTAQIN",13,0,2,"PAUD_TK",0],["RA AL ISLAMIYAH",82,0,0,"PAUD_TK",0],["MTS S MIFTAHIYAH YASI",0,50,8,"SMP_SMA",0],
+ ["MAS YASI",0,54,7,"SMP_SMA",0],["RA AL-HILAL",20,0,1,"PAUD_TK",0],["MI N 2 BANGKALAN",279,236,13,"SD_MI",0],
+ ["TK DWP 2",71,0,4,"PAUD_TK",0],["MA NURUL IMAN",0,127,12,"SMP_SMA",0],["TK AL-ISHQY",52,0,5,"PAUD_TK",0],
+ ["RA AL-MUHAJIRUN",42,0,3,"PAUD_TK",0],["SDN BRINGEN 1",77,81,9,"SD_MI",0],["KB RESTU BUNDA",14,0,1,"PAUD_TK",0],
+ ["TK RESTU BUNDA",41,0,3,"PAUD_TK",0],["SDN BRINGEN 2",56,53,9,"SD_MI",0],["TK KARTINI",60,0,3,"PAUD_TK",0],
+ ["RA AL-KAROMAH",34,0,1,"PAUD_TK",0],["KB SITI AISYAH",24,0,2,"PAUD_TK",0],["KB POTRE KONEONG",36,0,0,"PAUD_TK",0],
+ ["TK BALORA",68,0,7,"PAUD_TK",0],["SDN SENDANG LAOK",75,72,6,"SD_MI",0]
+];
+
+function inferType(name){
+ const n = (name||"").toUpperCase();
+ if(n.includes("POSYANDU")) return "POSYANDU";
+ if(n.startsWith("SD") || n.startsWith("MI ")) return "SD_MI";
+ if(n.startsWith("SMP") || n.startsWith("MTS") || n.startsWith("SMA") || n.startsWith("MA ") || n.startsWith("MAS ")) return "SMP_SMA";
+ return "PAUD_TK";
+}
+
+let rawSchools = JSON.parse(localStorage.getItem("dataSekolahRekapPorsi") || "null") || defaultSchools;
+let schools = rawSchools.map(s => [s[0], Number(s[1]||0), Number(s[2]||0), Number(s[3]||0), s[4]||inferType(s[0]), Number(s[5]||0)]);
+
+let settings = JSON.parse(localStorage.getItem("sppgSettings") || "null") || {
+ namaSppg: "SPPG LABANG LABANG",
+ namaKa: "RETNO DWI LESTARI, S.Kep. Ns",
+ namaAslap: "DEDIK JUNAEDY",
+ alamat: "VQ6F+CCC, Jalan Raya, Labang Anyar, Kelurahan Labang Kec. Labang, Kabupaten Bangkalan, Jawa Timur 69163",
+ logoBgn: "",
+ logoYayasan: "",
+ ttdKa: "",
+ ttdAslap: "",
+ drivers: [
+ { name: "SUTRISNO", telp: "085548026288", nopol: "M 8357 GE", schools: [] }
+ ]
+};
+
+let completedDates = new Set(JSON.parse(localStorage.getItem("sppgCompletedDates") || "[]"));
+let editingIndex = null;
+let holidays = new Set();
+let specialLeave = {};
+
+const todayStr = new Date().toISOString().slice(0,10);
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+
+// ========== HELPERS ==========
+const fmt = n => Number(n||0).toLocaleString("id-ID");
+const romanMonths = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+function getDocDate(){ return document.getElementById("tanggal").value || todayStr; }
+function holidayKey(d){ return "liburSekolah_" + (d || getDocDate()); }
+function specialLeaveKey(d){ return "liburKhususSekolah_" + (d || getDocDate()); }
+function menuKey(d){ return "menuHarian_" + (d || getDocDate()); }
+
+function formatTanggalIndo(dateStr){
+ if(!dateStr) return "-";
+ const d = new Date(dateStr + "T00:00:00");
+ return d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+function getHariNama(dateStr){
+ const d = new Date(dateStr + "T00:00:00");
+ return d.toLocaleDateString("id-ID",{weekday:"long"});
+}
+function getTanggalTanpaHari(dateStr){
+ const d = new Date(dateStr + "T00:00:00");
+ return d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+}
+function docNoSuffix(dateStr){
+ const y = dateStr.slice(0,4);
+ const m = Number(dateStr.slice(5,7));
+ return `${romanMonths[m-1]}/${y}`;
+}
+function resetPrintNumber(){ document.getElementById("printNoUrut").value = "000"; localStorage.setItem("nomorBerkasOtomatis","000"); }
+function getSeqNumber(){
+ const manual = document.getElementById("printNoUrut").value.trim() || document.getElementById("docSeqInput").value.trim();
+ if(manual) return manual;
+ return String(Number(localStorage.getItem("nomorBerkasOtomatis")||246)).padStart(3,"0");
+}
+
+// ========== NAVIGATION ==========
+function showPage(name){
+ document.querySelectorAll(".page-view").forEach(el => el.hidden = (el.id !== "page-"+name));
+ document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.page === name));
+ if(name === "home"){ renderDashboard(); }
+ if(name === "distribusi"){ renderRows(); }
+ if(name === "kpm"){ renderKPMRows(); }
+ if(name === "driver"){ renderDrivers(); }
+ if(name === "setting"){ loadSettingsUI(); }
+ if(name === "print"){ populatePrintDropdowns(); }
+}
+
+// ========== DATA CALC ==========
+function loadDayData(dateStr){
+ holidays = new Set(JSON.parse(localStorage.getItem(holidayKey(dateStr)) || "[]"));
+ specialLeave = JSON.parse(localStorage.getItem(specialLeaveKey(dateStr)) || "{}") || {};
+ const m = JSON.parse(localStorage.getItem(menuKey(dateStr)) || "{}") || {};
+ document.getElementById("menuKarbo").value = m.karbohidrat || "";
+ document.getElementById("menuHewani").value = m.proteinHewani || "";
+ document.getElementById("menuNabati").value = m.proteinNabati || "";
+ document.getElementById("menuSayur").value = m.sayur || "";
+ document.getElementById("menuBuah").value = m.buah || "";
+}
+function saveMenuData(){
+ const m = {
+ karbohidrat: document.getElementById("menuKarbo").value.trim(),
+ proteinHewani: document.getElementById("menuHewani").value.trim(),
+ proteinNabati: document.getElementById("menuNabati").value.trim(),
+ sayur: document.getElementById("menuSayur").value.trim(),
+ buah: document.getElementById("menuBuah").value.trim()
+ };
+ localStorage.setItem(menuKey(getDocDate()), JSON.stringify(m));
+ markDayCompleted();
+}
+function markDayCompleted(){
+ const d = getDocDate();
+ completedDates.add(d);
+ localStorage.setItem("sppgCompletedDates", JSON.stringify([...completedDates]));
+ renderDashboard();
+}
+function specialValue(i,kind,slObj){
+ const obj = slObj || specialLeave;
+ return Math.max(0, Number(obj[i]?.[kind] || 0));
+}
+function calcValuesForDate(s, i, hSet, slObj){
+ if(hSet.has(i)) return [0,0,0,0,0,0];
+ const [name, c, d, p, type, baduta] = s;
+ const total = c + d + p + (type === "POSYANDU" ? baduta : 0);
+ const pkBase = c + (type === "POSYANDU" ? baduta : 0);
+ const pbBase = d + p;
+ const pk = Math.max(0, pkBase - specialValue(i,"pk",slObj));
+ const pb = Math.max(0, pbBase - specialValue(i,"pb",slObj));
+ return [c, d, p, total, pk, pb];
+}
+function calcTotalsForDate(dateStr){
+ const hSet = new Set(JSON.parse(localStorage.getItem(holidayKey(dateStr)) || "[]"));
+ const slObj = JSON.parse(localStorage.getItem(specialLeaveKey(dateStr)) || "{}") || {};
+ let pk=0, pb=0, totalPM=0, kpm=0;
+ schools.forEach((s,i)=>{
+ if(!hSet.has(i)){
+ const v = calcValuesForDate(s,i,hSet,slObj);
+ pk += v[4]; pb += v[5]; totalPM += v[3];
+ kpm++;
+ }
+ });
+ return {pk, pb, totalPM, kpm};
+}
+
+// ========== DASHBOARD ==========
+function getRelawanByPM(pm){
+ let rows;
+ if(pm >= 3000) rows = [["ASLAP",1],["KEAMANAN",2],["KEBERSIHAN",2],["DISTRIBUSI",4],["PERSIAPAN",7],["PENGOLAHAN",8],["PEMORSIAN",8],["CUCI OMPRENG",12]];
+ else if(pm >= 2500) rows = [["ASLAP",1],["KEAMANAN",2],["KEBERSIHAN",2],["DISTRIBUSI",4],["PERSIAPAN",7],["PENGOLAHAN",8],["PEMORSIAN",8],["CUCI OMPRENG",10]];
+ else if(pm >= 2000) rows = [["ASLAP",1],["KEAMANAN",2],["KEBERSIHAN",2],["DISTRIBUSI",4],["PERSIAPAN",6],["PENGOLAHAN",6],["PEMORSIAN",6],["CUCI OMPRENG",6]];
+ else if(pm >= 1500) rows = [["ASLAP",1],["KEAMANAN",2],["KEBERSIHAN",1],["DISTRIBUSI",4],["PERSIAPAN",4],["PENGOLAHAN",4],["PEMORSIAN",4],["CUCI OMPRENG",4]];
+ else rows = [["ASLAP",1],["KEAMANAN",2],["KEBERSIHAN",1],["DISTRIBUSI",2],["PERSIAPAN",2],["PENGOLAHAN",3],["PEMORSIAN",2],["CUCI OMPRENG",2]];
+ const count = rows.reduce((n,r)=>n+r[1],0);
+ return {count: pm > 0 ? count : 0, label: pm >= 3000 ? "> 3.000 PM" : pm >= 2500 ? "2.500–2.999 PM" : pm >= 2000 ? "2.000–2.499 PM" : pm >= 1500 ? "1.500–1.999 PM" : pm >= 1000 ? "1.000–1.499 PM" : pm > 0 ? "< 1.000 PM (acuan 1.000–1.499)" : "Belum ada PM pada tanggal ini", rows};
+}
+
+function renderCalendar(){
+ const dow = ["Sen","Sel","Rab","Kam","Jum","Sab","Min"];
+ document.getElementById("calDow").innerHTML = dow.map(d => `<div class="cal-dow">${d}</div>`).join("");
+ const monthNames = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+ document.getElementById("calTitle").textContent = `${monthNames[calMonth]} ${calYear}`;
+
+ const firstDay = new Date(calYear, calMonth, 1);
+ let startOffset = firstDay.getDay() - 1;
+ if(startOffset < 0) startOffset = 6;
+ const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+ const selDate = getDocDate();
+
+ let html = "";
+ for(let i=0; i<startOffset; i++){
+ html += `<div class="cal-cell other-month"></div>`;
+ }
+ for(let day=1; day<=daysInMonth; day++){
+ const mm = String(calMonth + 1).padStart(2,"0");
+ const dd = String(day).padStart(2,"0");
+ const dateStr = `${calYear}-${mm}-${dd}`;
+ const dObj = new Date(calYear, calMonth, day);
+ const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
+ const isSelected = dateStr === selDate;
+ const isToday = dateStr === todayStr;
+ const isCompleted = completedDates.has(dateStr);
+
+ // Aturan revisi: Nilai PM hanya tampil pada tanggal pengerjaan/hari ini atau yang sudah dikerjakan
+ const showVal = dateStr <= todayStr || isCompleted;
+ const totals = showVal ? calcTotalsForDate(dateStr) : null;
+
+ let cls = "cal-cell";
+ if(isWeekend) cls += " weekend";
+ if(showVal && totals && totals.totalPM > 0) cls += " has-data";
+ if(isSelected) cls += " selected";
+
+ html += `<div class="${cls}" onclick="selectDate('${dateStr}')">
+ <div class="cal-day-num">${day}</div>
+ <div class="cal-pm-val">${showVal && totals ? fmt(totals.totalPM) : ""}</div>
+ </div>`;
+ }
+ document.getElementById("calGrid").innerHTML = html;
+}
+
+function selectDate(dateStr){
+ document.getElementById("tanggal").value = dateStr;
+ loadDayData(dateStr);
+ renderRows();
+ renderDashboard();
+}
+function changeMonth(delta){
+ calMonth += delta;
+ if(calMonth < 0){ calMonth = 11; calYear--; }
+ if(calMonth > 11){ calMonth = 0; calYear++; }
+ renderCalendar();
+}
+function goToday(){
+ const t = new Date();
+ calYear = t.getFullYear(); calMonth = t.getMonth();
+ selectDate(todayStr);
+}
+
+function renderDashboard(){
+ renderCalendar();
+ const selDate = getDocDate();
+ document.getElementById("dashSelectedDateLabel").textContent = formatTanggalIndo(selDate);
+
+ const m = JSON.parse(localStorage.getItem(menuKey(selDate)) || "{}") || {};
+ const menuItems = [
+ ["Karbohidrat", m.karbohidrat || "-"],
+ ["Protein Hewani", m.proteinHewani || "-"],
+ ["Protein Nabati", m.proteinNabati || "-"],
+ ["Sayur", m.sayur || "-"],
+ ["Buah", m.buah || "-"]
+ ];
+ document.getElementById("dashMenu").innerHTML = menuItems.map(([k,v]) =>
+ `<div class="menu-item-box"><strong>${k}</strong><span>${v}</span></div>`
+ ).join("");
+
+ const showToday = selDate <= todayStr || completedDates.has(selDate);
+ const t = showToday ? calcTotalsForDate(selDate) : {pk:0, pb:0, totalPM:0, kpm:0};
+ document.getElementById("dashPK").textContent = fmt(t.pk);
+ document.getElementById("dashPB").textContent = fmt(t.pb);
+ document.getElementById("dashTotalPM").textContent = fmt(t.totalPM);
+ document.getElementById("dashKPM").textContent = fmt(t.kpm);
+
+ const rel = getRelawanByPM(t.totalPM);
+ document.getElementById("dashRelawanMasuk").textContent = fmt(rel.count);
+ document.getElementById("dashRelawanRule").textContent = "Acuan: " + rel.label;
+ let relRows = rel.rows.map(([r,c]) => `<tr><td>${r}</td><td class="num">${c}</td></tr>`).join("");
+ relRows += `<tr style="background:#e2e8f0;font-weight:800"><td>TOTAL</td><td class="num">${rel.rows.reduce((a,b)=>a+b[1],0)}</td></tr>`;
+ document.getElementById("dashRelawanTable").innerHTML = relRows;
+
+ const bBesar = t.pb * 10000;
+ const bKecil = t.pk * 8000;
+ const bInsentif = t.totalPM * 2000;
+ const bOps = t.totalPM * 3000;
+ const bTotal = bBesar + bKecil + bInsentif + bOps;
+ const rp = n => "Rp " + fmt(n);
+ document.getElementById("dashBudget").innerHTML = `
+ <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 10px">Belanja Bahan</div>
+ <div class="budget-row"><span>Porsi Besar (${fmt(t.pb)} × 10.000)</span><strong>${rp(bBesar)}</strong></div>
+ <div class="budget-row"><span>Porsi Kecil (${fmt(t.pk)} × 8.000)</span><strong>${rp(bKecil)}</strong></div>
+ <div class="budget-row"><span>Insentif Mitra (${fmt(t.totalPM)} × 2.000)</span><strong>${rp(bInsentif)}</strong></div>
+ <div class="budget-row"><span>Operasional (${fmt(t.totalPM)} × 3.000)</span><strong>${rp(bOps)}</strong></div>
+ <div class="budget-row total"><span>TOTAL</span><strong>${rp(bTotal)}</strong></div>
+ `;
+}
+
+// ========== MANAJEMEN PM ==========
+function renderKPMRows(){
+ const body = schools.map((s,i)=>{
+  const pk = s[1] + (s[4]==="POSYANDU" ? s[5] : 0);
+  const pb = s[2] + s[3];
+  const total = pk + pb;
+  const typeLabel = s[4] === "POSYANDU" ? "POSYANDU" : (s[4] === "SD_MI" ? "SD/MI" : (s[4] === "SMP_SMA" ? "SMP/SMA" : "PAUD/TK"));
+  return `<tr><td>${i+1}</td><td class="name">${s[0]}</td><td>${typeLabel}</td><td class="num">${fmt(s[1])}</td><td class="num">${fmt(s[2])}</td><td class="num">${fmt(s[3])}</td><td class="num">${fmt(s[5])}</td><td class="num">${fmt(total)}</td><td class="num">${fmt(pk)}</td><td class="num">${fmt(pb)}</td><td><button class="secondary" style="padding:5px 8px" onclick="editSchool(${i})">Edit</button></td></tr>`;
+ }).join("");
+ document.getElementById("kpmRows").innerHTML = body;
+}
+function saveKPM(){
+ persistSchools();
+ renderKPMRows(); renderRows(); renderDashboard(); renderDrivers(); populatePrintDropdowns();
+ const msg = document.getElementById("kpmSaveMsg");
+ msg.textContent = "Data KPM berhasil disimpan sebagai acuan tetap.";
+ setTimeout(()=>msg.textContent="",3500);
+}
+function persistSchools(){ localStorage.setItem("dataSekolahRekapPorsi", JSON.stringify(schools)); }
+function renderRows(){
+ const query = (document.getElementById("filter").value || "").toLowerCase();
+ let body = "", sum = [0,0,0,0,0,0];
+ schools.forEach((s,i)=>{
+ const v = calcValuesForDate(s,i,holidays,specialLeave);
+ v.forEach((x,j)=>sum[j]+=x);
+ if(!s[0].toLowerCase().includes(query)) return;
+ const off = holidays.has(i);
+ const typeLabel = s[4] === "POSYANDU" ? "POSYANDU" : (s[4] === "SD_MI" ? "SD/MI" : (s[4] === "SMP_SMA" ? "SMP/SMA" : "PAUD/TK"));
+ const pkMax = s[1] + (s[4]==="POSYANDU"?s[5]:0);
+ const pbMax = s[2] + s[3];
+ body += `<tr class="${off?"is-holiday":""}">
+ <td>${i+1}</td>
+ <td class="name">${s[0]}${s[4]==="POSYANDU" && s[5]>0 ? ` <small>(Baduta: ${s[5]})</small>` : ""}</td>
+ <td>${typeLabel}</td>
+ ${v.map(x=>`<td class="num">${fmt(x)}</td>`).join("")}
+ <td><input class="special-input" type="number" min="0" max="${pkMax}" value="${specialValue(i,"pk")}" ${off?"disabled":""} onchange="updateSpecialLeave(${i},'pk',this.value)"></td>
+ <td><input class="special-input" type="number" min="0" max="${pbMax}" value="${specialValue(i,"pb")}" ${off?"disabled":""} onchange="updateSpecialLeave(${i},'pb',this.value)"></td>
+ <td class="status"><input type="checkbox" style="width:18px;height:18px" ${off?"checked":""} onchange="toggleHoliday(${i},this.checked)"></td>
+ </tr>`;
+ });
+ document.getElementById("rows").innerHTML = body;
+ document.getElementById("totals").innerHTML = `<tr><td colspan="3">TOTAL</td>${sum.map(x=>`<td class="num">${fmt(x)}</td>`).join("")}<td colspan="4"></td></tr>`;
+ const labels = ["Sekolah aktif","Kelas 1–3 / Balita","Kelas 4–6 / Bumil","PJ / Busui","Total porsi"];
+ const nums = [schools.length - holidays.size, sum[0], sum[1], sum[2], sum[3]];
+ document.getElementById("summary").innerHTML = labels.map((l,i)=>`<div class="stat"><small>${l}</small><strong>${fmt(nums[i])}</strong></div>`).join("");
+}
+function toggleHoliday(i,on){
+ on ? holidays.add(i) : holidays.delete(i);
+ localStorage.setItem(holidayKey(), JSON.stringify([...holidays]));
+ markDayCompleted();
+ renderRows();
+}
+function setAll(on){
+ schools.forEach((_,i)=> on ? holidays.add(i) : holidays.delete(i));
+ localStorage.setItem(holidayKey(), JSON.stringify([...holidays]));
+ markDayCompleted();
+ renderRows();
+}
+function updateSpecialLeave(i,kind,raw){
+ const n = Number(raw);
+ if(!Number.isInteger(n) || n < 0){ alert("Harus bilangan bulat 0 atau lebih."); renderRows(); return; }
+ if(!specialLeave[i]) specialLeave[i] = {pk:0,pb:0};
+ specialLeave[i][kind] = n;
+ localStorage.setItem(specialLeaveKey(), JSON.stringify(specialLeave));
+ markDayCompleted();
+ renderRows();
+}
+function togglePosyanduFields(){
+ const isPos = document.getElementById("schoolType").value === "POSYANDU";
+ document.getElementById("badutaWrap").hidden = !isPos;
+ document.getElementById("lblC").textContent = isPos ? "Balita" : "PAUD/TK/MI/SD Kelas 1–3";
+ document.getElementById("lblD").textContent = isPos ? "Bumil" : "SD Kelas 4–6/SMP/SMA";
+ document.getElementById("lblP").textContent = isPos ? "Busui" : "PJ";
+}
+function openSchoolForm(){
+ editingIndex = null;
+ document.getElementById("formTitle").textContent = "Tambah PM / Sekolah / Posyandu";
+ document.getElementById("schoolName").value = "";
+ document.getElementById("schoolType").value = "PAUD_TK";
+ document.getElementById("schoolC").value = 0;
+ document.getElementById("schoolD").value = 0;
+ document.getElementById("schoolP").value = 0;
+ document.getElementById("schoolBaduta").value = 0;
+ document.getElementById("btnDeleteSchool").hidden = true;
+ togglePosyanduFields();
+ document.getElementById("schoolForm").hidden = false;
+ document.getElementById("schoolName").focus();
+}
+function editSchool(i){
+ editingIndex = i; const s = schools[i];
+ document.getElementById("formTitle").textContent = "Edit Data PM";
+ document.getElementById("schoolName").value = s[0];
+ document.getElementById("schoolType").value = s[4] || inferType(s[0]);
+ document.getElementById("schoolC").value = s[1];
+ document.getElementById("schoolD").value = s[2];
+ document.getElementById("schoolP").value = s[3];
+ document.getElementById("schoolBaduta").value = s[5] || 0;
+ document.getElementById("btnDeleteSchool").hidden = false;
+ togglePosyanduFields();
+ document.getElementById("schoolForm").hidden = false;
+ document.getElementById("schoolForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function closeSchoolForm(){ document.getElementById("schoolForm").hidden = true; editingIndex = null; }
+function saveSchool(){
+ const name = document.getElementById("schoolName").value.trim();
+ const type = document.getElementById("schoolType").value;
+ const c = Number(document.getElementById("schoolC").value);
+ const d = Number(document.getElementById("schoolD").value);
+ const p = Number(document.getElementById("schoolP").value);
+ const baduta = type === "POSYANDU" ? Number(document.getElementById("schoolBaduta").value || 0) : 0;
+ if(!name){ alert("Nama wajib diisi."); return; }
+ const rec = [name, c, d, p, type, baduta];
+ if(editingIndex === null) schools.push(rec);
+ else schools[editingIndex] = rec;
+ closeSchoolForm(); renderKPMRows(); renderRows(); renderDashboard();
+}
+function deleteSchool(){
+ if(editingIndex === null) return;
+ if(confirm("Hapus data "+schools[editingIndex][0]+"?")){
+ schools.splice(editingIndex,1);
+ closeSchoolForm(); renderKPMRows(); renderRows(); renderDashboard();
+ }
+}
+function downloadCSV(){
+ const date = getDocDate();
+ const header = ["Tanggal","No","Nama","Tipe","Kelas1-3/Balita","Kelas4-6/Bumil","PJ/Busui","Total","PK","PB","Baduta","Status"];
+ const lines = [header, ...schools.map((s,i)=>{
+ const v = calcValuesForDate(s,i,holidays,specialLeave);
+ return [date,i+1,s[0],s[4],v[0],v[1],v[2],v[3],v[4],v[5],s[5]||0,holidays.has(i)?"LIBUR":"AKTIF"];
+ })];
+ const csv = lines.map(r=>r.map(x=>`"${String(x).replaceAll('"','""')}"`).join(";")).join("\r\n");
+ const blob = new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Rekap_Porsi_"+date+".csv"; a.click();
+}
+function saveToGoogleSheets(){
+ const url = (localStorage.getItem("googleSheetsWebAppUrl") || "").trim();
+ const status = document.getElementById("saveStatus");
+ if(!url){
+ status.className="hint save-error";
+ status.textContent="URL Web App Google Apps Script belum diisi. Silakan isi di halaman Setting.";
+ return;
+ }
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(?:\?.*)?$/.test(url)){
+ status.className="hint save-error";
+ status.textContent="URL tidak sesuai. Gunakan URL Web App Google Apps Script yang berakhiran /exec.";
+ return;
+ }
+
+ const date = getDocDate();
+ const saveId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+ const seq = getSeqNumber();
+ const m = {
+ karbohidrat: document.getElementById("menuKarbo").value.trim(),
+ proteinHewani: document.getElementById("menuHewani").value.trim(),
+ proteinNabati: document.getElementById("menuNabati").value.trim(),
+ sayur: document.getElementById("menuSayur").value.trim(),
+ buah: document.getElementById("menuBuah").value.trim()
+ };
+ const records = schools.map((s,i)=>{
+ const off = holidays.has(i);
+ const v = calcValuesForDate(s, i, holidays, specialLeave);
+ return {
+ no: i+1,
+ nama: s[0],
+ tipe: s[4] || "",
+ kelas13: off ? 0 : s[1],
+ kelas46: off ? 0 : s[2],
+ pj: off ? 0 : s[3],
+ baduta: off ? 0 : (s[5] || 0),
+ total: v[3],
+ pk: v[4],
+ pb: v[5],
+ liburKhususPK: off ? 0 : specialValue(i,"pk"),
+ liburKhususPB: off ? 0 : specialValue(i,"pb"),
+ status: off ? "LIBUR" : "AKTIF"
+ };
+ });
+
+ const payload = {
+ saveId,
+ tanggal: date,
+ nomorBerkas: seq,
+ nomorDokumen: `${seq}/SJ-BAST/${docNoSuffix(date)}`,
+ tabelMenu: m,
+ sekolah: records
+ };
+
+ status.className = "hint";
+ status.textContent = "Mengirim data ke Google Spreadsheet…";
+
+ const frameName = "sheets_save_" + saveId.replace(/[^a-zA-Z0-9]/g,"");
+ const frame = document.createElement("iframe");
+ frame.name = frameName;
+ frame.style.display = "none";
+ frame.setAttribute("title", "Proses penyimpanan Google Spreadsheet");
+
+ const form = document.createElement("form");
+ form.method = "POST";
+ form.action = url;
+ form.target = frameName;
+ form.style.display = "none";
+
+ const field = document.createElement("input");
+ field.type = "hidden";
+ field.name = "payload";
+ field.value = JSON.stringify(payload);
+ form.appendChild(field);
+
+ let completed = false;
+ const finish = (ok, msg) => {
+ if(completed) return;
+ completed = true;
+ status.className = ok ? "hint save-ok" : "hint save-error";
+ status.textContent = msg;
+ setTimeout(() => { frame.remove(); form.remove(); }, 1000);
+ };
+ const timer = setTimeout(() => finish(false, "Belum menerima konfirmasi dari Google. Periksa koneksi, izin deployment, dan spreadsheet sebelum mencoba lagi."), 25000);
+
+ window.addEventListener("message", function handler(event){
+ if(!event.data || event.data.type !== "SIPGN_SHEETS_SAVE" || event.data.saveId !== saveId) return;
+ window.removeEventListener("message", handler);
+ clearTimeout(timer);
+ finish(!!event.data.ok, event.data.ok ? "Berhasil disimpan ke Google Spreadsheet (" + date + ")." : (event.data.message || "Gagal menyimpan ke Google Spreadsheet."));
+ });
+
+ document.body.appendChild(frame);
+ document.body.appendChild(form);
+ form.submit();
+}
+
+// ========== SETTING ==========
+function updateBrandTitle(){
+ const title = document.getElementById("brandTitle");
+ if(title) title.textContent = "PORTAL " + (settings.namaSppg || "(NAMA SPPG)");
+}
+function loadSettingsUI(){
+ updateBrandTitle();
+ document.getElementById("setNamaSppg").value = settings.namaSppg || "";
+ document.getElementById("setNamaKa").value = settings.namaKa || "";
+ document.getElementById("setNamaAslap").value = settings.namaAslap || "";
+ document.getElementById("setAlamat").value = settings.alamat || "";
+ document.getElementById("sheetsUrl").value = localStorage.getItem("googleSheetsWebAppUrl") || "";
+ [["logoBgn","prevLogoBgn"],["logoYayasan","prevLogoYayasan"],["ttdKa","prevTtdKa"],["ttdAslap","prevTtdAslap"]].forEach(([k,id])=>{
+ const img = document.getElementById(id);
+ if(settings[k]){ img.src = settings[k]; img.hidden = false; } else { img.hidden = true; }
+ });
+ renderDrivers();
+}
+function handleImageUpload(e, key){
+ const file = e.target.files[0];
+ if(!file) return;
+ const reader = new FileReader();
+ reader.onload = ev => {
+ settings[key] = ev.target.result;
+ localStorage.setItem("sppgSettings", JSON.stringify(settings));
+ loadSettingsUI();
+ };
+ reader.readAsDataURL(file);
+}
+function saveSettings(){
+ settings.namaSppg = document.getElementById("setNamaSppg").value.trim();
+ settings.namaKa = document.getElementById("setNamaKa").value.trim();
+ settings.namaAslap = document.getElementById("setNamaAslap").value.trim();
+ settings.alamat = document.getElementById("setAlamat").value.trim();
+ const url = document.getElementById("sheetsUrl").value.trim();
+ localStorage.setItem("googleSheetsWebAppUrl", url);
+ localStorage.setItem("sppgSettings", JSON.stringify(settings));
+ updateBrandTitle();
+ const msg = document.getElementById("settingSaveMsg");
+ msg.className = "hint save-ok";
+ msg.textContent = "Pengaturan berhasil disimpan.";
+ setTimeout(()=> msg.textContent = "", 3000);
+}
+function saveDrivers(){
+ localStorage.setItem("sppgSettings", JSON.stringify(settings));
+ const msg=document.getElementById("driverSaveMsg");
+ msg.textContent="Data Driver berhasil disimpan.";
+ setTimeout(()=>msg.textContent="",3000);
+}
+function addDriver(){
+ settings.drivers.push({ name: "", telp: "", nopol: "", schools: [] });
+ localStorage.setItem("sppgSettings", JSON.stringify(settings));
+ renderDrivers();
+}
+function removeDriver(idx){
+ settings.drivers.splice(idx,1);
+ localStorage.setItem("sppgSettings", JSON.stringify(settings));
+ renderDrivers();
+}
+function updateDriverField(idx, field, val){
+ if(field === "telp") val = val.replace(/\D/g,"");
+ settings.drivers[idx][field] = val;
+ localStorage.setItem("sppgSettings", JSON.stringify(settings));
+}
+function toggleDriverSchool(driverIdx, schoolName, checked){
+ const arr = settings.drivers[driverIdx].schools || [];
+ if(checked){
+ if(!arr.includes(schoolName)) arr.push(schoolName);
+ } else {
+ settings.drivers[driverIdx].schools = arr.filter(x => x !== schoolName);
+ }
+ localStorage.setItem("sppgSettings", JSON.stringify(settings));
+ renderDrivers(); // re-render agar sekolah yang dicentang tidak muncul di driver berikutnya
+}
+function renderDrivers(){
+ const container = document.getElementById("driverList");
+ const usedInPrevious = new Set();
+ container.innerHTML = settings.drivers.map((drv, idx)=>{
+ const availableSchools = schools.filter(s => !usedInPrevious.has(s[0]));
+ (drv.schools || []).forEach(name => usedInPrevious.add(name));
+ const checks = availableSchools.map(s => {
+ const checked = (drv.schools || []).includes(s[0]);
+ return `<label class="check-item">
+ <input type="checkbox" ${checked?"checked":""} onchange="toggleDriverSchool(${idx}, '${s[0].replace(/'/g,"\\'")}', this.checked)">
+ <span>${s[0]}</span>
+ </label>`;
+ }).join("");
+
+ return `<div class="driver-card">
+ <div class="actions" style="justify-content:space-between;margin-bottom:8px">
+ <strong>Driver ${idx+1}</strong>
+ <button class="danger" style="padding:4px 10px" onclick="removeDriver(${idx})">Hapus Driver</button>
+ </div>
+ <div class="controls" style="grid-template-columns:repeat(3,1fr)">
+ <div><label>Nama Driver</label><input value="${drv.name||""}" oninput="updateDriverField(${idx},'name',this.value)" placeholder="Nama Driver"></div>
+ <div><label>No Telp (Hanya Angka)</label><input value="${drv.telp||""}" oninput="updateDriverField(${idx},'telp',this.value);this.value=this.value.replace(/\\D/g,'')" placeholder="08xxxxxxxxxx"></div>
+ <div><label>Nopol</label><input value="${drv.nopol||""}" oninput="updateDriverField(${idx},'nopol',this.value)" placeholder="M 8357 GE"></div>
+ </div>
+ <div style="margin-top:10px">
+ <label>Sekolah / Posyandu yang dikirim (${(drv.schools||[]).length} dipilih)</label>
+ <div class="school-check-grid">${checks || '<span class="hint">Semua sekolah sudah dipilih driver sebelumnya.</span>'}</div>
+ </div>
+ </div>`;
+ }).join("");
+}
+
+// ========== PRINT (FPDM & BAST) ==========
+function populatePrintDropdowns(){
+ document.getElementById("printDateInfo").textContent = formatTanggalIndo(getDocDate());
+ const dSel = document.getElementById("printDriverSelect");
+ dSel.innerHTML = settings.drivers.map((d,i)=>`<option value="${i}">Driver ${i+1} - ${d.name||"(Belum diberi nama)"}</option>`).join("");
+ const sSel = document.getElementById("printSchoolSelect");
+ sSel.innerHTML = schools.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join("");
+ if(!document.getElementById("printNoUrut").value){
+ document.getElementById("printNoUrut").value = getSeqNumber();
+ }
+}
+
+function findDriverForSchool(schoolName){
+ for(let i=0; i<settings.drivers.length; i++){
+ if((settings.drivers[i].schools||[]).includes(schoolName)) return settings.drivers[i];
+ }
+ return settings.drivers[0] || {name:"-", telp:"-", nopol:"-"};
+}
+
+function renderFPDM(){
+ const dIdx = Number(document.getElementById("printDriverSelect").value || 0);
+ const drv = settings.drivers[dIdx] || {name:"-", nopol:"-", schools:[]};
+ const dateStr = getDocDate();
+ const seq = getSeqNumber();
+ const noDok = `${seq}/P.DIST.${dIdx+1}/SPPGLL/${docNoSuffix(dateStr)}`;
+ const chosenNames = drv.schools && drv.schools.length > 0 ? drv.schools : schools.map(s=>s[0]);
+
+ const schoolRows = [];
+ const posRows = [];
+ let sumPK = 0, sumPB = 0, sumTot = 0;
+ let posBaduta = 0, posBalita = 0, posBumil = 0, posBusui = 0;
+
+ let no = 1;
+ chosenNames.forEach(name => {
+ const idx = schools.findIndex(x => x[0] === name);
+ if(idx === -1) return;
+ const s = schools[idx];
+ const v = calcValuesForDate(s, idx, holidays, specialLeave);
+ if(s[4] === "POSYANDU"){
+ const baduta = holidays.has(idx) ? 0 : (s[5]||0);
+ const balita = v[0];
+ const bumil = v[1];
+ const busui = v[2];
+ posBaduta += baduta; posBalita += balita; posBumil += bumil; posBusui += busui;
+ posRows.push(`<tr>
+ <td class="ctr">${no++}</td>
+ <td>${s[0]}</td>
+ <td class="num">${baduta}</td>
+ <td class="num">${balita}</td>
+ <td class="num">${bumil}</td>
+ <td class="num">${busui}</td>
+ <td></td><td></td><td></td><td></td><td></td>
+ </tr>`);
+ } else {
+ sumPK += v[4]; sumPB += v[5]; sumTot += v[3];
+ schoolRows.push(`<tr>
+ <td class="ctr">${no++}</td>
+ <td>${s[0]}</td>
+ <td class="num">${v[4]}</td>
+ <td class="num">${v[5]}</td>
+ <td class="num">${v[3]}</td>
+ <td></td><td></td><td></td><td></td><td></td>
+ </tr>`);
+ }
+ });
+
+ const grandPK = sumPK + posBalita + posBaduta;
+ const grandPB = sumPB + posBumil + posBusui;
+ const grandTot = grandPK + grandPB;
+
+ const logoBgnHtml = settings.logoBgn ? `<img src="${settings.logoBgn}">` : `<div style="font-size:9px;border:1px solid #999;padding:8px 4px">LOGO BGN</div>`;
+ const ttdAslapHtml = settings.ttdAslap ? `<img src="${settings.ttdAslap}">` : ``;
+ const ttdKaHtml = settings.ttdKa ? `<img src="${settings.ttdKa}">` : ``;
+
+ const posSection = posRows.length ? `
+ <table class="fpdm-tbl" style="margin-top:0;border-top:0">
+ <thead>
+ <tr>
+ <th style="width:28px">No</th>
+ <th>TUJUAN PENGANTARAN</th>
+ <th style="width:52px">BADUTA</th>
+ <th style="width:52px">BALITA</th>
+ <th style="width:50px">BUMIL</th>
+ <th style="width:50px">BUSUI</th>
+ <th style="width:44px"></th><th style="width:44px"></th><th style="width:44px"></th><th style="width:44px"></th><th></th>
+ </tr>
+ </thead>
+ <tbody>
+ ${posRows.join("")}
+ <tr class="total-row">
+ <td colspan="2" class="ctr">TOTAL</td>
+ <td class="num">${fmt(grandPK)}</td>
+ <td class="num">${fmt(grandPB)}</td>
+ <td class="num" colspan="2">${fmt(grandTot)}</td>
+ <td colspan="5" style="background:#fff;border:0"></td>
+ </tr>
+ </tbody>
+ </table>` : "";
+
+ document.getElementById("printPreviewArea").innerHTML = `
+ <div class="doc-page fpdm-page">
+ <table class="fpdm-head-tbl">
+ <tr>
+ <td class="fpdm-logo-cell">${logoBgnHtml}<div style="font-size:8px;font-weight:700">Badan Gizi Nasional</div></td>
+ <td class="fpdm-title-cell">
+ <div class="fpdm-sppg-name">${settings.namaSppg}</div>
+ <div class="fpdm-sub-title">FORM PENGAWASAN PENDISTRIBUSIAN MAKANAN</div>
+ </td>
+ <td class="fpdm-meta-cell">
+ <table class="fpdm-meta-tbl">
+ <tr><td>No. Dokumen</td><td>:</td><td>${noDok}</td></tr>
+ <tr><td>DRIVER/NOPOL</td><td>:</td><td>${dIdx+1} (${drv.name}) / ${drv.nopol}</td></tr>
+ <tr><td>Tanggal Berlaku</td><td>:</td><td>${formatTanggalIndo(dateStr)}</td></tr>
+ </table>
+ </td>
+ </tr>
+ </table>
+ <div class="fpdm-banner">LIST DAN URUTAN DISTRIBUSI MBG ${settings.namaSppg}</div>
+ <table class="fpdm-tbl">
+ <thead>
+ <tr>
+ <th rowspan="2" style="width:28px">No</th>
+ <th rowspan="2">TUJUAN PENGANTARAN</th>
+ <th rowspan="2" style="width:48px">PK</th>
+ <th rowspan="2" style="width:48px">PB</th>
+ <th rowspan="2" style="width:52px">TOTAL</th>
+ <th colspan="2">LOADING</th>
+ <th colspan="2">JUMLAH</th>
+ <th rowspan="2">KETERANGAN</th>
+ </tr>
+ <tr>
+ <th style="width:44px">SESUAI</th><th style="width:44px">TIDAK</th>
+ <th style="width:44px">SESUAI</th><th style="width:44px">TIDAK</th>
+ </tr>
+ </thead>
+ <tbody>
+ ${schoolRows.join("")}
+ <tr class="total-row">
+ <td colspan="2" class="ctr">TOTAL</td>
+ <td class="num">${fmt(sumPK)}</td>
+ <td class="num">${fmt(sumPB)}</td>
+ <td class="num">${fmt(sumTot)}</td>
+ <td colspan="5"></td>
+ </tr>
+ </tbody>
+ </table>
+ ${posSection}
+ <div class="sig-grid">
+ <div>
+ <div>Petugas</div>
+ <div style="margin-top:4px">Driver ${dIdx+1}</div>
+ <div class="sig-space"></div>
+ <div class="sig-name">${drv.name || "..................."}</div>
+ </div>
+ <div>
+ <div>Diperiksa oleh :</div>
+ <div style="margin-top:4px">Asisten Lapangan</div>
+ <div class="sig-space">${ttdAslapHtml}</div>
+ <div class="sig-name">${settings.namaAslap}</div>
+ </div>
+ <div>
+ <div>Mengetahui :</div>
+ <div style="margin-top:4px">KEPALA SPPG</div>
+ <div class="sig-space">${ttdKaHtml}</div>
+ <div class="sig-name">${settings.namaKa}</div>
+ </div>
+ </div>
+ </div>`;
+}
+
+function buildBastHtml(s, idx){
+ const dateStr = getDocDate();
+ const hari = getHariNama(dateStr);
+ const tgl = getTanggalTanpaHari(dateStr);
+ const seq = getSeqNumber();
+ const cleanName = s[0].replace(/\s+/g,".");
+ const noDok = s[4] === "POSYANDU"
+ ? `${seq}/SJ-BAST/POS/${docNoSuffix(dateStr)}`
+ : `${seq}/SJ-BAST/${cleanName}/${docNoSuffix(dateStr)}`;
+
+ const drv = findDriverForSchool(s[0]);
+ const v = calcValuesForDate(s, idx, holidays, specialLeave);
+ const totalPorsi = v[3];
+
+ const logoBgnHtml = settings.logoBgn ? `<img src="${settings.logoBgn}">` : `<div style="font-size:8px;border:1px solid #999;padding:4px">BGN</div>`;
+ const logoYayHtml = settings.logoYayasan ? `<img src="${settings.logoYayasan}">` : `<div style="font-size:8px;border:1px solid #999;padding:4px">LOGO</div>`;
+ const ttdAslapHtml = settings.ttdAslap ? `<img src="${settings.ttdAslap}">` : ``;
+ const ttdKaHtml = settings.ttdKa ? `<img src="${settings.ttdKa}">` : ``;
+
+ let rowsBast = "", rowsKembali = "";
+ if(s[4] === "POSYANDU"){
+ const balita = v[0], baduta = holidays.has(idx)?0:(s[5]||0), bumil = v[1], busui = v[2];
+ const items = [["BALITA",balita],["BADUTA",baduta],["BUMIL",bumil],["BUSUI",busui]];
+ rowsBast = items.map(([l,n],i) => `<tr><td>${l}</td><td class="ctr">${n}</td>${i===0?`<td rowspan="4"></td>`:""}</tr>`).join("");
+ rowsKembali = items.map(([l,n],i) => `<tr><td>${l}</td><td class="ctr">${n}</td><td></td>${i===0?`<td rowspan="4"></td>`:""}</tr>`).join("");
+ } else if(s[4] === "SD_MI"){
+ const items = [["KELAS 1-3",v[0]],["KELAS 4-6",v[1]],["PJ",v[2]]];
+ rowsBast = items.map(([l,n],i) => `<tr><td>${l}</td><td class="ctr">${n}</td>${i===0?`<td rowspan="3"></td>`:""}</tr>`).join("");
+ rowsKembali = items.map(([l,n],i) => `<tr><td>${l}</td><td class="ctr">${n}</td><td></td>${i===0?`<td rowspan="3"></td>`:""}</tr>`).join("");
+ } else {
+ const siswa = v[0] + v[1];
+ const pj = v[2];
+ rowsBast = `<tr><td>SISWA</td><td class="ctr">${siswa}</td><td rowspan="2"></td></tr><tr><td>PJ</td><td class="ctr">${pj}</td></tr>`;
+ rowsKembali = `<tr><td>SISWA</td><td class="ctr">${siswa}</td><td></td><td rowspan="2"></td></tr><tr><td>PJ</td><td class="ctr">${pj}</td><td></td></tr>`;
+ }
+
+ return `<div class="doc-page">
+ <div class="bast-kop">
+ <div class="bast-kop-logo">${logoBgnHtml}</div>
+ <div class="bast-kop-center">
+ <h2>${settings.namaSppg}</h2>
+ <p>${settings.alamat}</p>
+ </div>
+ <div class="bast-kop-logo">${logoYayHtml}</div>
+ </div>
+ <div class="bast-doc-title">
+ <h3>SURAT JALAN DAN BAST PAKET MBG<br>UNTUK PENERIMA MANFAAT ${s[0]}</h3>
+ <div class="bast-no">No : ${noDok}</div>
+ </div>
+ <p>Pada Hari ini, <strong>${hari}</strong> Tanggal <strong>${tgl}</strong> berangkat pukul ______ Wib, sampai ditujuan pada ______ Wib,<br>
+ Telah diterima paket MBG sejumlah <strong>${totalPorsi}</strong> Paket Makanan Bergizi dengan kondisi baik, dengan rincian :</p>
+ <table class="bast-tbl">
+ <thead><tr><th style="width:140px">PM</th><th style="width:100px">JUMLAH PORSI</th><th>KETERANGAN</th></tr></thead>
+ <tbody>${rowsBast}</tbody>
+ </table>
+ <table style="width:100%;font-size:11px;margin-bottom:8px">
+ <tr><td style="width:140px">Yang menyerahkan</td><td>: <strong>${drv.name}</strong></td></tr>
+ <tr><td>Nomor Telpon</td><td>: ${drv.telp}</td></tr>
+ <tr><td>Plat Kendaraan</td><td>: ${drv.nopol}</td></tr>
+ </table>
+ <div class="sig-grid" style="margin-top:10px">
+ <div style="text-align:left">
+ <div>Diterima oleh :</div><div>Nomor Telpon :</div>
+ <div class="sig-space"></div>
+ <div>_______________________</div>
+ </div>
+ <div>
+ <div>Diperiksa oleh :</div><div>Asisten Lapangan</div>
+ <div class="sig-space">${ttdAslapHtml}</div>
+ <div class="sig-name">${settings.namaAslap}</div>
+ </div>
+ <div>
+ <div>Mengetahui :</div><div>KEPALA SPPG</div>
+ <div class="sig-space">${ttdKaHtml}</div>
+ <div class="sig-name">${settings.namaKa}</div>
+ </div>
+ </div>
+
+ <div class="bast-divider"></div>
+
+ <div class="bast-doc-title">
+ <h3>BERITA ACARA PENGEMBALIAN TEMPAT MAKAN<br>UNTUK PENERIMA MANFAAT ${s[0]}</h3>
+ </div>
+ <p>Pada Hari ini, <strong>${hari}</strong> Tanggal <strong>${tgl}</strong> pukul ______ Wib, telah diserahkan kembali alat makan sejumlah ______ dengan rincian :</p>
+ <table class="bast-tbl">
+ <thead>
+ <tr>
+ <th rowspan="2" style="width:140px">PM</th>
+ <th colspan="2">JUMLAH ALAT MAKAN</th>
+ <th rowspan="2">KETERANGAN</th>
+ </tr>
+ <tr><th style="width:75px">SEBELUM</th><th style="width:75px">SESUDAH</th></tr>
+ </thead>
+ <tbody>${rowsKembali}</tbody>
+ </table>
+ <table style="width:100%;font-size:11px;margin-bottom:8px">
+ <tr><td style="width:140px">Yang menerima</td><td>: <strong>${drv.name}</strong></td></tr>
+ <tr><td>Nomor Telpon</td><td>: ${drv.telp}</td></tr>
+ <tr><td>Plat Kendaraan</td><td>: ${drv.nopol}</td></tr>
+ </table>
+ <div class="sig-grid" style="margin-top:10px">
+ <div style="text-align:left">
+ <div>Diserahkan oleh :</div><div>Nomor Telpon :</div>
+ <div class="sig-space"></div>
+ <div>_______________________</div>
+ </div>
+ <div>
+ <div>Diperiksa oleh :</div><div>Asisten Lapangan</div>
+ <div class="sig-space">${ttdAslapHtml}</div>
+ <div class="sig-name">${settings.namaAslap}</div>
+ </div>
+ <div>
+ <div>Mengetahui :</div><div>Kepala SPPG</div>
+ <div class="sig-space">${ttdKaHtml}</div>
+ <div class="sig-name">${settings.namaKa}</div>
+ </div>
+ </div>
+ </div>`;
+}
+
+function renderBAST(allForDriver){
+ let html = "";
+ if(allForDriver){
+ const dIdx = Number(document.getElementById("printDriverSelect").value || 0);
+ const drv = settings.drivers[dIdx] || {schools:[]};
+ const names = (drv.schools && drv.schools.length) ? drv.schools : schools.map(s=>s[0]);
+ names.forEach(n => {
+ const idx = schools.findIndex(x => x[0] === n);
+ if(idx !== -1) html += buildBastHtml(schools[idx], idx);
+ });
+ } else {
+ const idx = Number(document.getElementById("printSchoolSelect").value || 0);
+ if(schools[idx]) html = buildBastHtml(schools[idx], idx);
+ }
+ document.getElementById("printPreviewArea").innerHTML = html || "<div style='text-align:center;padding:30px'>Tidak ada data.</div>";
+}
+
+// ========== INIT ==========
+updateBrandTitle();
+document.getElementById("tanggal").value = todayStr;
+document.getElementById("tanggal").addEventListener("change", () => {
+ loadDayData(getDocDate());
+ renderRows();
+ renderDashboard();
+});
+["menuKarbo","menuHewani","menuNabati","menuSayur","menuBuah"].forEach(id => {
+ document.getElementById(id).addEventListener("input", saveMenuData);
+});
+loadDayData(todayStr);
+renderRows();
+renderDashboard();
+
+// Daftarkan Service Worker agar bisa diinstal di HP
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => {
+      console.log('SW gagal didaftarkan:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
