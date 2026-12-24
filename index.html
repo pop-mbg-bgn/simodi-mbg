@@ -991,7 +991,7 @@ function downloadCSV(){
  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Rekap_Porsi_"+date+".csv"; a.click();
 }
 function saveToGoogleSheets(){
- const url = (localStorage.getItem("googleSheetsWebAppUrl") || "").trim();
+ const url = (localStorage.getItem("googleSheetsWebAppUrl") || DEFAULT_SHEETS_WEB_APP_URL).trim();
  const status = document.getElementById("saveStatus");
  if(!url){
  status.className="hint save-error";
@@ -1035,6 +1035,7 @@ function saveToGoogleSheets(){
  });
 
  const payload = {
+ spreadsheetId: "1nF3kknHGYV4wz73QjxTaWrdtDuhCyrebbNI6yaq87XY",
  saveId,
  tanggal: date,
  nomorBerkas: seq,
@@ -1065,25 +1066,56 @@ function saveToGoogleSheets(){
  form.appendChild(field);
 
  let completed = false;
+ let verifyTimer = null;
+
+ const cleanup = () => {
+ window.removeEventListener("message", messageHandler);
+ clearTimeout(timeoutTimer);
+ clearTimeout(verifyTimer);
+ setTimeout(() => { frame.remove(); form.remove(); }, 1500);
+ };
+
  const finish = (ok, msg) => {
  if(completed) return;
  completed = true;
+ cleanup();
  status.className = ok ? "hint save-ok" : "hint save-error";
  status.textContent = msg;
- setTimeout(() => { frame.remove(); form.remove(); }, 1000);
  };
- const timer = setTimeout(() => finish(false, "Belum menerima konfirmasi dari Google. Periksa koneksi, izin deployment, dan spreadsheet sebelum mencoba lagi."), 50000);
 
- window.addEventListener("message", function handler(event){
- if(!event.data || event.data.type !== "SIPGN_SHEETS_SAVE" || event.data.saveId !== saveId) return;
- window.removeEventListener("message", handler);
- clearTimeout(timer);
- finish(!!event.data.ok, event.data.ok ? "Berhasil disimpan ke Google Spreadsheet (" + date + ")." : (event.data.message || "Gagal menyimpan ke Google Spreadsheet."));
- });
+ const verifySavedById = async () => {
+ if(completed) return;
+ try {
+ const sep = url.includes("?") ? "&" : "?";
+ const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: "no-store" });
+ if(!res.ok) return;
+ const data = await res.json();
+ const rows = Array.isArray(data && data.rows) ? data.rows : [];
+ const found = rows.some(r => String(r.idSimpan || "").trim() === saveId);
+ if(found){
+ finish(true, "Berhasil disimpan ke Google Spreadsheet (" + date + ").");
+ }
+ } catch (_) {}
+ };
 
+ function messageHandler(event){
+ const d = event && event.data;
+ if(!d || d.type !== "SIPGN_SHEETS_SAVE" || d.saveId !== saveId) return;
+ finish(!!d.ok, d.ok ? "Berhasil disimpan ke Google Spreadsheet (" + date + ")." : (d.message || "Gagal menyimpan ke Google Spreadsheet."));
+ }
+
+ const timeoutTimer = setTimeout(async () => {
+ await verifySavedById();
+ finish(false, "Belum menerima konfirmasi dari Google. Periksa koneksi, izin deployment, dan spreadsheet sebelum mencoba lagi.");
+ }, 25000);
+
+ window.addEventListener("message", messageHandler);
  document.body.appendChild(frame);
  document.body.appendChild(form);
  form.submit();
+
+ // Cek otomatis setelah submit agar tidak perlu menunggu 25 detik jika postMessage terblokir
+ verifyTimer = setTimeout(verifySavedById, 4500);
 }
 
 // ========== SETTING ==========
