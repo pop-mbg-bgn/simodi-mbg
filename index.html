@@ -1072,7 +1072,7 @@ function saveToGoogleSheets(){
  status.textContent = msg;
  setTimeout(() => { frame.remove(); form.remove(); }, 1000);
  };
- const timer = setTimeout(() => finish(false, "Belum menerima konfirmasi dari Google. Periksa koneksi, izin deployment, dan spreadsheet sebelum mencoba lagi."), 25000);
+ const timer = setTimeout(() => finish(false, "Belum menerima konfirmasi dari Google. Periksa koneksi, izin deployment, dan spreadsheet sebelum mencoba lagi."), 50000);
 
  window.addEventListener("message", function handler(event){
  if(!event.data || event.data.type !== "SIPGN_SHEETS_SAVE" || event.data.saveId !== saveId) return;
