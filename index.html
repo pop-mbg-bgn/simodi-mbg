@@ -1554,6 +1554,173 @@ if ('serviceWorker' in navigator) {
     });
   });
 }
+
+ 
+// ========== SIMODI MULTI DEVICE SYNC ==========
+const SIMODI_SYNC_URL = "https://script.google.com/macros/s/AKfycbyTBDn2KUd3iomtMnqodbmX-PruTgf2ltTw/exec";
+const SIMODI_SYNC_POLL_MS = 5000;
+let simodiSyncApplying = false;
+let simodiSyncTimer = null;
+let simodiSyncBusy = false;
+let simodiLastRemote = "";
+
+if (!localStorage.getItem("googleSheetsWebAppUrl")) {
+  localStorage.setItem("googleSheetsWebAppUrl", SIMODI_SYNC_URL);
+}
+
+function simodiIsSyncKey(key) {
+  return key === "dataSekolahRekapPorsi" ||
+    key === "sppgSettings" ||
+    key === "sppgCompletedDates" ||
+    key === "nomorBerkasOtomatis" ||
+    key.startsWith("liburSekolah_") ||
+    key.startsWith("liburKhususSekolah_") ||
+    key.startsWith("menuHarian_");
+}
+function simodiSnapshot() {
+  const state = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && simodiIsSyncKey(key)) state[key] = localStorage.getItem(key);
+  }
+  return state;
+}
+function simodiApplyState(state) {
+  if (!state || typeof state !== "object") return false;
+  let changed = false;
+  simodiSyncApplying = true;
+  try {
+    Object.keys(state).forEach(key => {
+      if (!simodiIsSyncKey(key)) return;
+      const value = String(state[key] == null ? "" : state[key]);
+      if (localStorage.getItem(key) !== value) {
+        localStorage.setItem(key, value);
+        changed = true;
+      }
+    });
+  } finally {
+    simodiSyncApplying = false;
+  }
+  return changed;
+}
+function simodiPost(payload) {
+  return new Promise((resolve, reject) => {
+    const frame = document.createElement("iframe");
+    const frameName = "simodi_sync_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+    frame.name = frameName;
+    frame.style.display = "none";
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = SIMODI_SYNC_URL;
+    form.target = frameName;
+    form.style.display = "none";
+    const field = document.createElement("input");
+    field.type = "hidden";
+    field.name = "payload";
+    field.value = JSON.stringify(payload);
+    form.appendChild(field);
+    let done = false;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("message", onMessage);
+      setTimeout(() => { frame.remove(); form.remove(); }, 500);
+      ok ? resolve(true) : reject(new Error("Gagal mengirim perubahan ke server."));
+    };
+    function onMessage(event) {
+      const d = event && event.data;
+      if (d && d.type === "SIMODI_STATE_SAVE" && d.requestId === payload.requestId) finish(!!d.ok);
+    }
+    window.addEventListener("message", onMessage);
+    document.body.appendChild(frame);
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(() => finish(true), 5000);
+  });
+}
+async function simodiFetchState() {
+  const response = await fetch(SIMODI_SYNC_URL + "?action=load_state&t=" + Date.now(), { cache: "no-store" });
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  const result = await response.json();
+  if (!result || !result.ok) throw new Error(result && result.message || "Tidak dapat membaca database.");
+  return result.state || {};
+}
+async function simodiSaveSnapshot(snapshot) {
+  if (!snapshot || !Object.keys(snapshot).length) return;
+  await simodiPost({
+    action: "save_state",
+    requestId: "sync-" + Date.now() + "-" + Math.random().toString(36).slice(2),
+    changes: snapshot
+  });
+}
+function simodiScheduleSave() {
+  if (simodiSyncApplying) return;
+  clearTimeout(simodiSyncTimer);
+  simodiSyncTimer = setTimeout(async () => {
+    if (simodiSyncBusy) return;
+    simodiSyncBusy = true;
+    try {
+      await simodiSaveSnapshot(simodiSnapshot());
+      document.documentElement.dataset.syncStatus = "ok";
+    } catch (error) {
+      console.warn("SIMODI sync save:", error);
+      document.documentElement.dataset.syncStatus = "error";
+    } finally {
+      simodiSyncBusy = false;
+    }
+  }, 900);
+}
+(function installSimodiStorageSync() {
+  const originalSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(key, value) {
+    originalSetItem.call(this, key, value);
+    if (this === localStorage && simodiIsSyncKey(String(key))) simodiScheduleSave();
+  };
+})();
+async function simodiStartSync() {
+  try {
+    const remote = await simodiFetchState();
+    const remoteKeys = Object.keys(remote);
+    if (!remoteKeys.length) {
+      // Basis data pusat masih kosong: isi sekali dari perangkat pertama.
+      await simodiSaveSnapshot(simodiSnapshot());
+    } else {
+      const changed = simodiApplyState(remote);
+      if (changed) {
+        sessionStorage.setItem("simodiSyncReloaded", "1");
+        location.reload();
+        return;
+      }
+    }
+    simodiLastRemote = JSON.stringify(remote);
+    document.documentElement.dataset.syncStatus = "ok";
+  } catch (error) {
+    console.warn("SIMODI sync awal:", error);
+    document.documentElement.dataset.syncStatus = "offline";
+  }
+  setInterval(async () => {
+    if (simodiSyncBusy || simodiSyncTimer) return;
+    try {
+      const remote = await simodiFetchState();
+      const serialized = JSON.stringify(remote);
+      if (serialized !== simodiLastRemote) {
+        const changed = simodiApplyState(remote);
+        simodiLastRemote = serialized;
+        if (changed) {
+          sessionStorage.setItem("simodiSyncReloaded", "1");
+          location.reload();
+          return;
+        }
+      }
+      document.documentElement.dataset.syncStatus = "ok";
+    } catch (error) {
+      document.documentElement.dataset.syncStatus = "offline";
+      console.warn("SIMODI sync polling:", error);
+    }
+  }, SIMODI_SYNC_POLL_MS);
+}
+simodiStartSync();
+
 </script>
 </body>
 </html>
