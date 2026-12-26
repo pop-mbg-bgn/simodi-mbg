@@ -1577,14 +1577,15 @@ if ('serviceWorker' in navigator) {
 
  
 // ========== SIMODI MULTI DEVICE SYNC ==========
-const SIMODI_SYNC_URL = "https://script.google.com/macros/s/AKfycbyTBDn2KUd3iomtMnqodbmX-PruTgf2ltTw/exec";
+const SIMODI_SYNC_URL = "https://script.google.com/macros/s/AKfycby1has4VetJ_ezXCByIQZ0jx_SIJPGrY693FF6brQxk4gkz3Aoo2LRR_x_wo8m5N4Pf7w/exec";
 const SIMODI_SYNC_POLL_MS = 5000;
 let simodiSyncApplying = false;
 let simodiSyncTimer = null;
 let simodiSyncBusy = false;
 let simodiLastRemote = "";
 
-if (!localStorage.getItem("googleSheetsWebAppUrl")) {
+// Samakan endpoint BAST dan APP_STATE agar seluruh fitur memakai deployment aktif.
+if (localStorage.getItem("googleSheetsWebAppUrl") !== SIMODI_SYNC_URL) {
   localStorage.setItem("googleSheetsWebAppUrl", SIMODI_SYNC_URL);
 }
 
