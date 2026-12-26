@@ -736,6 +736,46 @@ function calcTotalsForDate(dateStr){
  return {pk, pb, totalPM, kpm};
 }
 
+// Rekap dashboard diambil langsung dari riwayat BAST di Google Sheets.
+let simodiSavedByDate = {};
+let simodiSavedReadBusy = false;
+async function simodiLoadSavedBast(){
+ if(simodiSavedReadBusy) return;
+ simodiSavedReadBusy = true;
+ try {
+  const url = (localStorage.getItem("googleSheetsWebAppUrl") || DEFAULT_SHEETS_WEB_APP_URL).trim();
+  const response = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), {cache:"no-store"});
+  if(!response.ok) throw new Error("HTTP " + response.status);
+  const data = await response.json();
+  if(!data || !data.ok || !Array.isArray(data.rows)) throw new Error("Respons riwayat Google Sheets tidak valid.");
+  const groups = {};
+  data.rows.forEach(row => {
+   const date = String(row.tanggalRekap || "").slice(0,10);
+   const id = String(row.idSimpan || "");
+   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !id) return;
+   const groupKey = date + "|" + id;
+   if(!groups[groupKey]) groups[groupKey] = {date, id, waktu:row.waktuSimpan || "", pk:0, pb:0, totalPM:0, kpm:0};
+   const g = groups[groupKey];
+   g.pk += Number(row.pk || 0);
+   g.pb += Number(row.pb || 0);
+   g.totalPM += Number(row.total || 0);
+   if(String(row.status || "").toUpperCase() !== "LIBUR") g.kpm++;
+  });
+  const latest = {};
+  Object.values(groups).forEach(g => {
+   if(!latest[g.date] || String(g.waktu) > String(latest[g.date].waktu)) latest[g.date] = g;
+  });
+  const changed = JSON.stringify(latest) !== JSON.stringify(simodiSavedByDate);
+  simodiSavedByDate = latest;
+  if(changed) renderDashboard();
+  document.documentElement.dataset.sheetsReadStatus = "ok";
+ } catch(err) {
+  document.documentElement.dataset.sheetsReadStatus = "offline";
+  console.warn("SIMODI baca rekap tersimpan:", err);
+ } finally {
+  simodiSavedReadBusy = false;
+ }
+}
 // ========== DASHBOARD ==========
 function getRelawanByPM(pm){
  let rows;
@@ -753,44 +793,31 @@ function renderCalendar(){
  document.getElementById("calDow").innerHTML = dow.map(d => `<div class="cal-dow">${d}</div>`).join("");
  const monthNames = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
  document.getElementById("calTitle").textContent = `${monthNames[calMonth]} ${calYear}`;
-
  const firstDay = new Date(calYear, calMonth, 1);
  let startOffset = firstDay.getDay() - 1;
  if(startOffset < 0) startOffset = 6;
  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
  const selDate = getDocDate();
-
  let html = "";
- for(let i=0; i<startOffset; i++){
- html += `<div class="cal-cell other-month"></div>`;
- }
+ for(let i=0; i<startOffset; i++) html += `<div class="cal-cell other-month"></div>`;
  for(let day=1; day<=daysInMonth; day++){
- const mm = String(calMonth + 1).padStart(2,"0");
- const dd = String(day).padStart(2,"0");
- const dateStr = `${calYear}-${mm}-${dd}`;
- const dObj = new Date(calYear, calMonth, day);
- const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
- const isSelected = dateStr === selDate;
- const isToday = dateStr === todayStr;
- const isCompleted = completedDates.has(dateStr);
-
- // Aturan revisi: Nilai PM hanya tampil pada tanggal pengerjaan/hari ini atau yang sudah dikerjakan
- const showVal = dateStr <= todayStr || isCompleted;
- const totals = showVal ? calcTotalsForDate(dateStr) : null;
-
- let cls = "cal-cell";
- if(isWeekend) cls += " weekend";
- if(showVal && totals && totals.totalPM > 0) cls += " has-data";
- if(isSelected) cls += " selected";
-
- html += `<div class="${cls}" onclick="selectDate('${dateStr}')">
- <div class="cal-day-num">${day}</div>
- <div class="cal-pm-val">${showVal && totals ? fmt(totals.totalPM) : ""}</div>
- </div>`;
+   const dateStr = `${calYear}-${String(calMonth+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+   const dObj = new Date(calYear, calMonth, day);
+   const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
+   const isSelected = dateStr === selDate;
+   const saved = simodiSavedByDate[dateStr];
+   const total = saved ? saved.totalPM : 0;
+   let cls = "cal-cell";
+   if(isWeekend) cls += " weekend";
+   if(saved) cls += " has-data";
+   if(isSelected) cls += " selected";
+   html += `<div class="${cls}" onclick="selectDate('${dateStr}')">
+     <div class="cal-day-num">${day}</div>
+     <div class="cal-pm-val">${saved ? fmt(total) : ""}</div>
+   </div>`;
  }
  document.getElementById("calGrid").innerHTML = html;
 }
-
 function selectDate(dateStr){
  document.getElementById("tanggal").value = dateStr;
  loadDayData(dateStr);
@@ -813,49 +840,41 @@ function renderDashboard(){
  renderCalendar();
  const selDate = getDocDate();
  document.getElementById("dashSelectedDateLabel").textContent = formatTanggalIndo(selDate);
-
  const m = JSON.parse(localStorage.getItem(menuKey(selDate)) || "{}") || {};
  const menuItems = [
- ["Karbohidrat", m.karbohidrat || "-"],
- ["Protein Hewani", m.proteinHewani || "-"],
- ["Protein Nabati", m.proteinNabati || "-"],
- ["Sayur", m.sayur || "-"],
- ["Buah", m.buah || "-"]
+  ["Karbohidrat", m.karbohidrat || "-"],
+  ["Protein Hewani", m.proteinHewani || "-"],
+  ["Protein Nabati", m.proteinNabati || "-"],
+  ["Sayur", m.sayur || "-"],
+  ["Buah", m.buah || "-"]
  ];
  document.getElementById("dashMenu").innerHTML = menuItems.map(([k,v]) =>
- `<div class="menu-item-box"><strong>${k}</strong><span>${v}</span></div>`
+  `<div class="menu-item-box"><strong>${k}</strong><span>${v}</span></div>`
  ).join("");
-
- const showToday = selDate <= todayStr || completedDates.has(selDate);
- const t = showToday ? calcTotalsForDate(selDate) : {pk:0, pb:0, totalPM:0, kpm:0};
+ // Dashboard hanya menggunakan angka dari rekap yang sudah tersimpan di Sheet1.
+ const saved = simodiSavedByDate[selDate];
+ const t = saved ? {pk:saved.pk, pb:saved.pb, totalPM:saved.totalPM, kpm:saved.kpm} : {pk:0,pb:0,totalPM:0,kpm:0};
  document.getElementById("dashPK").textContent = fmt(t.pk);
  document.getElementById("dashPB").textContent = fmt(t.pb);
  document.getElementById("dashTotalPM").textContent = fmt(t.totalPM);
  document.getElementById("dashKPM").textContent = fmt(t.kpm);
-
  const rel = getRelawanByPM(t.totalPM);
  document.getElementById("dashRelawanMasuk").textContent = fmt(rel.count);
  document.getElementById("dashRelawanRule").textContent = "Acuan: " + rel.label;
  let relRows = rel.rows.map(([r,c]) => `<tr><td>${r}</td><td class="num">${c}</td></tr>`).join("");
  relRows += `<tr style="background:#e2e8f0;font-weight:800"><td>TOTAL</td><td class="num">${rel.rows.reduce((a,b)=>a+b[1],0)}</td></tr>`;
  document.getElementById("dashRelawanTable").innerHTML = relRows;
-
- const bBesar = t.pb * 10000;
- const bKecil = t.pk * 8000;
- const bInsentif = t.totalPM * 2000;
- const bOps = t.totalPM * 3000;
+ const bBesar = t.pb * 10000, bKecil = t.pk * 8000, bInsentif = t.totalPM * 2000, bOps = t.totalPM * 3000;
  const bTotal = bBesar + bKecil + bInsentif + bOps;
  const rp = n => "Rp " + fmt(n);
  document.getElementById("dashBudget").innerHTML = `
- <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 10px">Belanja Bahan</div>
- <div class="budget-row"><span>Porsi Besar (${fmt(t.pb)} × 10.000)</span><strong>${rp(bBesar)}</strong></div>
- <div class="budget-row"><span>Porsi Kecil (${fmt(t.pk)} × 8.000)</span><strong>${rp(bKecil)}</strong></div>
- <div class="budget-row"><span>Insentif Mitra (${fmt(t.totalPM)} × 2.000)</span><strong>${rp(bInsentif)}</strong></div>
- <div class="budget-row"><span>Operasional (${fmt(t.totalPM)} × 3.000)</span><strong>${rp(bOps)}</strong></div>
- <div class="budget-row total"><span>TOTAL</span><strong>${rp(bTotal)}</strong></div>
- `;
+  <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 10px">Belanja Bahan</div>
+  <div class="budget-row"><span>Porsi Besar (${fmt(t.pb)} × 10.000)</span><strong>${rp(bBesar)}</strong></div>
+  <div class="budget-row"><span>Porsi Kecil (${fmt(t.pk)} × 8.000)</span><strong>${rp(bKecil)}</strong></div>
+  <div class="budget-row"><span>Insentif Mitra (${fmt(t.totalPM)} × 2.000)</span><strong>${rp(bInsentif)}</strong></div>
+  <div class="budget-row"><span>Operasional (${fmt(t.totalPM)} × 3.000)</span><strong>${rp(bOps)}</strong></div>
+  <div class="budget-row total"><span>TOTAL</span><strong>${rp(bTotal)}</strong></div>`;
 }
-
 // ========== MANAJEMEN PM ==========
 function renderKPMRows(){
  const body = schools.map((s,i)=>{
@@ -1744,6 +1763,8 @@ async function simodiStartSync() {
   }, SIMODI_SYNC_POLL_MS);
 }
 simodiStartSync();
+simodiLoadSavedBast();
+setInterval(simodiLoadSavedBast, 5000);
 
 </script>
 </body>
