@@ -1657,6 +1657,9 @@ function simodiFetchState() {
     document.head.appendChild(script);
   });
 }
+// Simpan hanya kunci yang benar-benar berubah. Mengirim seluruh snapshot dari
+// perangkat yang mungkin sudah usang dapat menimpa perubahan perangkat lain.
+const simodiPendingChanges = {};
 async function simodiSaveSnapshot(snapshot) {
   if (!snapshot || !Object.keys(snapshot).length) return;
   await simodiPost({
@@ -1665,28 +1668,37 @@ async function simodiSaveSnapshot(snapshot) {
     changes: snapshot
   });
 }
-function simodiScheduleSave() {
+function simodiScheduleSave(key) {
   if (simodiSyncApplying) return;
+  if (key && simodiIsSyncKey(String(key))) {
+    simodiPendingChanges[String(key)] = localStorage.getItem(String(key));
+  }
   clearTimeout(simodiSyncTimer);
   simodiSyncTimer = setTimeout(async () => {
     if (simodiSyncBusy) return;
+    const changes = Object.assign({}, simodiPendingChanges);
+    Object.keys(changes).forEach(k => delete simodiPendingChanges[k]);
+    if (!Object.keys(changes).length) return;
     simodiSyncBusy = true;
     try {
-      await simodiSaveSnapshot(simodiSnapshot());
+      await simodiSaveSnapshot(changes);
       document.documentElement.dataset.syncStatus = "ok";
     } catch (error) {
+      // Kembalikan perubahan ke antrean agar dicoba lagi.
+      Object.keys(changes).forEach(k => { simodiPendingChanges[k] = changes[k]; });
       console.warn("SIMODI sync save:", error);
       document.documentElement.dataset.syncStatus = "error";
     } finally {
       simodiSyncBusy = false;
+      if (Object.keys(simodiPendingChanges).length) simodiScheduleSave();
     }
-  }, 900);
+  }, 700);
 }
 (function installSimodiStorageSync() {
   const originalSetItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function(key, value) {
     originalSetItem.call(this, key, value);
-    if (this === localStorage && simodiIsSyncKey(String(key))) simodiScheduleSave();
+    if (this === localStorage && simodiIsSyncKey(String(key))) simodiScheduleSave(String(key));
   };
 })();
 async function simodiStartSync() {
