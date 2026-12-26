@@ -1,4 +1,4 @@
-const CACHE_NAME = "sppg-labang-pages-v5";
+const CACHE_NAME = "sppg-labang-pages-v6";
 const ASSETS = [
   "./",
   "./index.html",
