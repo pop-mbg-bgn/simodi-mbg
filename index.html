@@ -1100,6 +1100,7 @@ function saveToGoogleSheets(){
  cleanup();
  status.className = ok ? "hint save-ok" : "hint save-error";
  status.textContent = msg;
+ if(ok && typeof simodiLoadSavedBast === "function") simodiLoadSavedBast();
  };
 
  const verifySavedById = async () => {
